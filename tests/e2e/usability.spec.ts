@@ -78,6 +78,22 @@ async function expectNoHorizontalOverflow(page: Page, where: string): Promise<vo
   expect(overflow, `${where} overflows horizontally at 360 px`).toBeLessThanOrEqual(0);
 }
 
+/**
+ * A `position: fixed` dialog never adds to the page's scrollWidth, so the page check cannot see it
+ * overflow: the dialog's own box must lie inside the viewport and its content must not scroll sideways.
+ */
+async function expectDialogFits(page: Page, testId: string): Promise<void> {
+  const dialog = page.getByTestId(testId);
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box, `${testId} has no box`).not.toBeNull();
+  expect(box!.x, `${testId} starts left of the viewport`).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width, `${testId} ends right of the 360 px viewport`).toBeLessThanOrEqual(VIEWPORT.width);
+  const sideways = await dialog.evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(sideways, `${testId} content overflows sideways`).toBeLessThanOrEqual(0);
+  await expectNoHorizontalOverflow(page, testId);
+}
+
 async function expectSettled(page: Page): Promise<void> {
   await expect(page.locator(LOADING)).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -291,12 +307,10 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
 
     await login(page, 'alice@example.test');
     await page.getByTestId('set-opening-balance-Wallet').click();
-    await expect(page.getByTestId('opening-balance-dialog')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'Opening balance dialog');
+    await expectDialogFits(page, 'opening-balance-dialog');
     await page.keyboard.press('Escape');
     await page.getByTestId('remove-opening-balance-Bank Account').click();
-    await expect(page.getByTestId('remove-opening-dialog')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'Remove opening balance dialog');
+    await expectDialogFits(page, 'remove-opening-dialog');
     await page.keyboard.press('Escape');
 
     await page.goto('/accounts');
@@ -310,8 +324,7 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
 
     await page.goto(`/transactions/${payment}`);
     await page.getByTestId('transaction-void').click();
-    await expect(page.getByTestId('void-dialog')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'Void dialog');
+    await expectDialogFits(page, 'void-dialog');
     await page.getByTestId('void-cancel').click();
 
     await page.goto('/transactions');
@@ -322,12 +335,10 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     await prisma.session.deleteMany({ where: { user: { email: 'alice@example.test' } } });
     await login(page, 'admin@example.test');
     await page.getByTestId('create-user-open').click();
-    await expect(page.getByTestId('create-user-dialog')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'Create user dialog');
+    await expectDialogFits(page, 'create-user-dialog');
     await page.keyboard.press('Escape');
     await page.getByTestId('toggle-bob@example.test').click();
-    await expect(page.getByTestId('confirm-modal')).toBeVisible();
-    await expectNoHorizontalOverflow(page, 'Disable user dialog');
+    await expectDialogFits(page, 'confirm-modal');
     await page.keyboard.press('Escape');
 
     // Not permitted is what a User sees on the Administrator's screen.
@@ -361,7 +372,20 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     await page.getByTestId('payment-source').selectOption({ label: 'Bank Account' });
     await page.getByTestId('payment-total').fill('100.00');
     await page.getByTestId('line-target-0').selectOption({ label: 'Groceries' });
+    await page.getByTestId('line-amount-0').fill('0');
+    await expect(page.getByTestId('line-amount-0-error')).toBeVisible();
     await page.getByTestId('line-amount-0').fill('100.00');
+    let transactionPosts = 0;
+    const countPosts = (request: { method(): string; url(): string }) => {
+      if (request.method() === 'POST' && /\/api\/v1\/transactions$/.test(request.url())) transactionPosts++;
+    };
+    page.on('request', countPosts);
+    await page.getByTestId('payment-date').fill(bangkokDate(1));
+    await page.getByTestId('payment-submit').click();
+    await expect(page.getByTestId('payment-date-error')).toHaveText('Date cannot be later than today.');
+    expect(transactionPosts).toBe(0);
+    page.off('request', countPosts);
+    await page.getByTestId('payment-date').fill(bangkokDate(0));
     await failNextWithValidation(page, /\/api\/v1\/transactions$/, 'txnDate', 'txnDate cannot be in the future', 'POST');
     await page.getByTestId('payment-submit').click();
     await expect(page.getByTestId('payment-date-error')).toHaveText('txnDate cannot be in the future');
@@ -397,6 +421,49 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     await failNextWithValidation(page, /\/api\/v1\/admin\/users$/, 'displayName', 'Display name must be at most 100 characters', 'POST');
     await page.getByTestId('create-user-submit').click();
     await expect(page.getByTestId('create-user-name-error')).toHaveText('Display name must be at most 100 characters');
+  });
+
+  test('TEST-18.3 (AC-18.3): opening-balance date, Reports range and year, and Create user name and password show a message before any request', async ({
+    page,
+  }) => {
+    const writes: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() !== 'GET') writes.push(`${request.method()} ${new URL(request.url()).pathname}`);
+    });
+    await login(page, 'alice@example.test');
+    writes.length = 0;
+
+    await page.getByTestId('set-opening-balance-Wallet').click();
+    await page.getByTestId('opening-amount').fill('100.00');
+    await page.getByTestId('opening-date').fill(bangkokDate(1));
+    await page.getByTestId('opening-balance-save').click();
+    await expect(page.getByTestId('opening-balance-error')).toHaveText('Date cannot be later than today.');
+    await expect(page.getByTestId('opening-date')).toHaveAttribute('aria-invalid', 'true');
+    await page.keyboard.press('Escape');
+
+    await page.goto('/reports');
+    await page.getByTestId('reports-from').fill(bangkokDate(0));
+    await page.getByTestId('reports-to').fill(bangkokDate(-3));
+    await expect(page.getByTestId('reports-range-error')).toHaveText('The start date must be on or before the end date.');
+    await page.getByTestId('reports-year').fill('2101');
+    await expect(page.getByTestId('reports-year-error')).toHaveText('Enter a year from 2000 to 2100.');
+    await expect(page.getByTestId('reports-year')).toHaveAttribute('aria-invalid', 'true');
+    expect(writes).toEqual([]);
+
+    await prisma.session.deleteMany({ where: { user: { email: 'alice@example.test' } } });
+    await login(page, 'admin@example.test');
+    writes.length = 0;
+    await page.getByTestId('create-user-open').click();
+    await page.locator('#create-user-email').fill('f18-dana@example.test');
+    await page.locator('#create-user-name').fill('   ');
+    await expect(page.getByTestId('create-user-name-error')).toHaveText('Display name is required');
+    await page.locator('#create-user-name').fill('Dana');
+    await page.locator('#create-user-password').fill('too-short');
+    await expect(page.getByTestId('create-user-password-error')).toHaveText('Password must be 12 to 128 characters');
+    await page.locator('#create-user-password').fill('F18-DANA@example.test');
+    await expect(page.getByTestId('create-user-password-error')).toHaveText('Password must not be the email');
+    await expect(page.getByTestId('create-user-submit')).toBeDisabled();
+    expect(writes).toEqual([]);
   });
 
   test('TEST-18.3 (AC-18.3), S3-02: New account and rename: a server validation error shows its issue on the field it names', async ({
@@ -536,6 +603,90 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     await expect(page.locator('#password')).toHaveValue(SEED_PASSWORD!);
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL(/^http:\/\/localhost:3000\/$/);
+  });
+
+  test('TEST-18.5 (AC-18.5): a read whose request is aborted shows the error banner, and Retry recovers', async ({ page }) => {
+    await login(page, 'alice@example.test');
+    let aborted = false;
+    await page.route(/\/api\/v1\/transactions\?/, async (route) => {
+      if (!aborted) {
+        aborted = true;
+        await route.abort('failed');
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto('/transactions');
+    const banner = page.getByRole('alert');
+    await expect(banner.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await banner.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByTestId('history-row')).toHaveCount(6);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('TEST-18.5 (AC-18.5): a Payment whose save is aborted keeps every field, saves nothing, and the retry saves it once', async ({
+    page,
+  }) => {
+    await login(page, 'alice@example.test');
+    const before = await prisma.transaction.count({ where: { userId: aliceId } });
+    await page.goto('/transactions/new');
+    await page.getByTestId('payment-source').selectOption({ label: 'Bank Account' });
+    await page.getByTestId('payment-total').fill('75.00');
+    await page.getByTestId('payment-memo').fill('F-18 aborted');
+    await page.getByTestId('line-target-0').selectOption({ label: 'Dining' });
+    await page.getByTestId('line-amount-0').fill('75.00');
+
+    let aborted = false;
+    await page.route(/\/api\/v1\/transactions$/, async (route) => {
+      if (!aborted && route.request().method() === 'POST') {
+        aborted = true;
+        await route.abort('failed');
+        return;
+      }
+      await route.continue();
+    });
+    await page.getByTestId('payment-submit').click();
+    await expect(page.locator('.pt-error-banner')).toBeVisible();
+    await expect(page.getByTestId('payment-total')).toHaveValue('75.00');
+    await expect(page.getByTestId('payment-memo')).toHaveValue('F-18 aborted');
+    await expect(page.getByTestId('line-target-0').locator('option:checked')).toHaveText(/Dining/);
+    await expect(page.getByTestId('line-amount-0')).toHaveValue('75.00');
+    expect(await prisma.transaction.count({ where: { userId: aliceId } })).toBe(before);
+
+    await page.getByTestId('payment-submit').click();
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/$/);
+    expect(await prisma.transaction.count({ where: { userId: aliceId, memo: 'F-18 aborted' } })).toBe(1);
+  });
+
+  test('TEST-18.5 (AC-18.5): an Edit whose save answers 500 keeps the change, alters nothing, and the retry saves it once', async ({
+    page,
+  }) => {
+    await login(page, 'alice@example.test');
+    const original = await prisma.transaction.findUniqueOrThrow({ where: { id: payment }, select: { memo: true, updatedAt: true } });
+    await page.goto(`/transactions/${payment}/edit`);
+    await page.getByTestId('payment-memo').fill('F-18 edited');
+
+    let failed = false;
+    await page.route(/\/api\/v1\/transactions\/[0-9a-f-]{36}$/, async (route) => {
+      if (!failed && route.request().method() === 'PATCH') {
+        failed = true;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected internal error occurred. Please contact support.' } }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.getByTestId('payment-submit').click();
+    await expect(page.locator('.pt-error-banner')).toBeVisible();
+    await expect(page.getByTestId('payment-memo')).toHaveValue('F-18 edited');
+    expect(await prisma.transaction.findUniqueOrThrow({ where: { id: payment }, select: { memo: true, updatedAt: true } })).toEqual(original);
+
+    await page.getByTestId('payment-submit').click();
+    await expect(page).toHaveURL(new RegExp(`/transactions/${payment}$`));
+    expect((await prisma.transaction.findUniqueOrThrow({ where: { id: payment }, select: { memo: true } })).memo).toBe('F-18 edited');
   });
 
   test('TEST-18.5 (AC-18.5): a double click on Save sends one request and saves one Payment', async ({ page }) => {
