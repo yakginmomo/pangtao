@@ -4,7 +4,7 @@ import { AppShell } from '../components/AppShell';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useAuth } from '../context/AuthContext';
 import { fetchCategorySummary, fetchMonthlyReport, reportsQueryKey } from '../api/reports.api';
-import { errorCode, errorMessage } from '../api/http';
+import { errorCode, errorMessage, validationIssues } from '../api/http';
 import { formatBasisPoints, formatSatang } from '../utils/money';
 import { bangkokToday, formatCalendarDate, monthRange } from '../utils/date';
 import { colors, font, radius, space } from '../styles/theme';
@@ -24,6 +24,9 @@ const MONTH_NAMES = [
   'December',
 ];
 
+/** Server validation `details[].field` names each section maps onto its inputs (S3-04). */
+const RANGE_FIELDS = ['from', 'to'] as const;
+const YEAR_FIELDS = ['year'] as const;
 /** f-16 §1: the monthly report accepts years 2000 to 2100. */
 const MIN_YEAR = 2000;
 const MAX_YEAR = 2100;
@@ -114,6 +117,10 @@ const CategorySection: React.FC = () => {
     if (unauthenticated) void refetchUser();
   }, [unauthenticated, refetchUser]);
 
+  // S3-04 (NFR-08): a server VALIDATION_ERROR on the range is shown on the range, not as a Retry banner.
+  const serverIssues = valid && !query.isFetching ? validationIssues(query.error, RANGE_FIELDS) : {};
+  const shownRangeError = rangeError ?? serverIssues.from ?? serverIssues.to ?? null;
+
   const report = query.data;
   const showSkeleton = valid && (query.isPending || (query.isError && query.isFetching));
 
@@ -128,6 +135,8 @@ const CategorySection: React.FC = () => {
           <input
             type="date"
             data-testid="reports-from"
+            aria-invalid={serverIssues.from !== undefined}
+            aria-describedby={shownRangeError ? 'reports-range-error' : undefined}
             value={range.from}
             onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))}
             style={inputStyle}
@@ -138,15 +147,17 @@ const CategorySection: React.FC = () => {
           <input
             type="date"
             data-testid="reports-to"
+            aria-invalid={serverIssues.to !== undefined}
+            aria-describedby={shownRangeError ? 'reports-range-error' : undefined}
             value={range.to}
             onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))}
             style={inputStyle}
           />
         </label>
       </div>
-      {rangeError ? (
-        <p data-testid="reports-range-error" role="status" style={errorText}>
-          {rangeError}
+      {shownRangeError ? (
+        <p id="reports-range-error" data-testid="reports-range-error" role="status" style={errorText}>
+          {shownRangeError}
         </p>
       ) : (
         <p style={{ margin: `${space[2]} 0 0`, fontSize: font.size.sm, color: colors.textMuted }}>
@@ -154,7 +165,7 @@ const CategorySection: React.FC = () => {
         </p>
       )}
 
-      {valid && query.isError && !query.isFetching && !unauthenticated && (
+      {valid && query.isError && !query.isFetching && !unauthenticated && shownRangeError === null && (
         <div style={{ marginTop: space[3] }}>
           <ErrorBanner
             message={errorMessage(query.error, 'Unable to load spending by category. Please try again.')}
@@ -249,6 +260,10 @@ const MonthlySection: React.FC = () => {
     if (unauthenticated) void refetchUser();
   }, [unauthenticated, refetchUser]);
 
+  // S3-04 (NFR-08): a server VALIDATION_ERROR on the year is shown under Year, not as a Retry banner.
+  const serverYearIssue = year !== null && !query.isFetching ? validationIssues(query.error, YEAR_FIELDS).year : undefined;
+  const yearError = year === null ? `Enter a year from ${MIN_YEAR} to ${MAX_YEAR}.` : (serverYearIssue ?? null);
+
   const report = query.data;
   const showSkeleton = year !== null && (query.isPending || (query.isError && query.isFetching));
   const stepYear = (delta: number) => {
@@ -279,8 +294,8 @@ const MonthlySection: React.FC = () => {
             inputMode="numeric"
             data-testid="reports-year"
             value={yearText}
-            aria-invalid={year === null ? true : undefined}
-            aria-describedby={year === null ? 'reports-year-error' : undefined}
+            aria-invalid={yearError !== null ? true : undefined}
+            aria-describedby={yearError !== null ? 'reports-year-error' : undefined}
             onChange={(event) => setYearText(event.target.value.trim())}
             style={inputStyle}
           />
@@ -296,13 +311,13 @@ const MonthlySection: React.FC = () => {
           ›
         </button>
       </div>
-      {year === null && (
+      {yearError !== null && (
         <p id="reports-year-error" data-testid="reports-year-error" role="status" style={errorText}>
-          Enter a year from {MIN_YEAR} to {MAX_YEAR}.
+          {yearError}
         </p>
       )}
 
-      {year !== null && query.isError && !query.isFetching && !unauthenticated && (
+      {year !== null && query.isError && !query.isFetching && !unauthenticated && serverYearIssue === undefined && (
         <div style={{ marginTop: space[3] }}>
           <ErrorBanner
             message={errorMessage(query.error, 'Unable to load the monthly report. Please try again.')}
