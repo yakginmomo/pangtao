@@ -25,13 +25,13 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-15 | F-11 | 2 | AC-11.1–11.8 / TEST-11.1–11.8 (F-11 1.0) · U, A, E |
 | FR-16 | F-13 | 2 | AC-13.1–13.10 / TEST-13.1–13.10 (F-13 1.1) · U, A, E |
 | FR-17 | F-07 | 1 | AC-07.x / TEST-07.x · A, E |
-| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, implemented on `feature/F-14-search-filter`, §5) · U, A, E |
+| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, tested on `sprint-3-staging`, PR #86, §5) · U, A, E |
 | FR-19 | F-15 | 3 | AC-15.1–15.5, 15.9 / TEST-15.1–15.5, 15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | FR-20 | F-15 | 3 | AC-15.6–15.9 / TEST-15.6–15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | FR-21 | F-10 | 2 | AC-10.8, 10.9 / TEST-10.8, 10.9 (F-10 1.0) · A, E |
 | FR-22 | F-08 | 1 | AC-08.x / TEST-08.x · U, A, E |
-| FR-23 | F-16 | 3 | AC-16.1–16.3, 16.5–16.8 / TEST-16.1–16.3, 16.5–16.8 (F-16 1.0, planned) · U, A, E |
-| FR-24 | F-16 | 3 | AC-16.4–16.8 / TEST-16.4–16.8 (F-16 1.0, planned) · U, A, E |
+| FR-23 | F-16 | 3 | AC-16.1–16.3, 16.5–16.8 / TEST-16.1–16.3, 16.5–16.8 (F-16 1.0, implemented on `feature/F-16-category-monthly-report`, §5) · U, A, E |
+| FR-24 | F-16 | 3 | AC-16.4–16.8 / TEST-16.4–16.8 (F-16 1.0, implemented on `feature/F-16-category-monthly-report`, §5) · U, A, E |
 | FR-25 | F-07 | 1 | AC-07.3 / TEST-07.3 · A; detail screen checked end to end |
 | BR-01 | F-01 (all routes), F-03, F-07, F-08; F-09 to F-13; F-14 to F-16 | 1, 2, 3 | AC-01.x, 03.x, 07.x, 08.x · A (cross-user access); AC-01.9 verified by TEST-07.4 (f-01 v1.1); Sprint 2: AC-09.3 (names unique per user), 09.8, 10.6, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 · A |
 | BR-02 | F-01 (all routes), F-02, F-03, F-07, F-08; F-09 to F-13; F-14 to F-17 | 1, 2, 3 | AC-01.x, 02.x, 03.x, 07.x, 08.x · A (admin denied financial data); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 (Administrator 403), AC-17.1, 17.2 (new user has no financial records created by the Administrator) · A |
@@ -335,6 +335,37 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 ## 5. Sprint 3 verification results
 
+### F-16 Category summary and monthly report (contract 1.0, Issue #76)
+
+**Tested version:** branch `feature/F-16-category-monthly-report` from `sprint-3-staging` (`aa5230a`). Failing-test commit `dc7affc`; implementation commit `a9fc31e`; mobile-header fix `3c1fa90`. `npm run verify` on `3c1fa90`: lint and both type-checks clean, 240 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.75% (`summary.engine.ts` 100%, `summary.service.ts` 100%), build succeeded, 44 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+
+**Failing-first.** At `dc7affc`, on the pre-change code:
+- All seven API tests in `tests/api/reports.api.test.ts` failed: the two routes did not exist, so each request returned 404 instead of 200.
+- The three unit tests in `tests/unit/reports.test.ts` failed against stubs for `computeShares`, `computeExpenseByAccount` and `currentYear`.
+- `TEST-01.7` in `tests/api/auth.api.test.ts` failed, because the two routes were not declared.
+- All three `TEST-16.8` E2E tests in `tests/e2e/reports.spec.ts` failed, because there was no Reports screen.
+
+**Test corrections after RED.** Neither correction weakens an assertion:
+- The F-08 helper in `reports.api.test.ts` compares `income`, `expense` and `net` only, because F-08 also returns `from` and `to`.
+- `TEST-16.8` expects the Dashboard after saving a new Payment, as f-05 §1 step 6 specifies, not the detail page.
+
+**Existing tests.** The F-08 tests (`tests/api/summary.api.test.ts`, `tests/unit/summary.engine.test.ts`) did not change and pass. The F-08 query now uses the shared counted-lines fragment instead of a copy. `TEST-01.7` lists both new routes.
+
+**Regression found and fixed.** On `a9fc31e`, the seventh nav link ("Reports") made the header wrap onto an extra line at 360 px. That pushed the Dashboard's third section out of view, and the existing `TEST-03.6` in `tests/e2e/dashboard.spec.ts` failed. Fixed in `3c1fa90`: nav links use narrower side padding below 640 px. `TEST-03.6` is unchanged and passes.
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-16.1 | TEST-16.1 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.2 | TEST-16.2 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.3 | TEST-16.3 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.4 | TEST-16.4 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.5 | TEST-16.5 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.6 | TEST-16.6; NFR-02 route list in TEST-01.7 | A | `tests/api/reports.api.test.ts`, `tests/api/auth.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.7 | TEST-16.7 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.8 | TEST-16.8 | E | `tests/e2e/reports.spec.ts` | PASS locally; failing-first `dc7affc` |
+
+**Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
+
 ### F-14 Search and filter history (contract 1.0, Issue #74)
 
 **Tested version:** branch `feature/F-14-search-filter` from `sprint-3-staging` (`b26051c`). Failing-test commit `f989915`; implementation commit `0e26df9`; review-defect failing-test commit `7792656` and fix commit `04e76b8`. `npm run verify` on `04e76b8`: lint and both type-checks clean, 230 unit and API tests passed, 0 failed, 0 skipped (27 files), service-layer line coverage 98.63%, build succeeded, 41 E2E tests passed, 0 failed, 0 skipped. (On `0e26df9`, before the review: 227 unit and API, 38 E2E, 0 failed, 0 skipped.) CI runs on the PR.
@@ -361,7 +392,7 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 - `favorite=false` had no chip, so the page did not count it as filtered.
 - An error loading the accounts left the filter selects silently empty. A banner with Retry now shows.
 
-**Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
+**Status:** **tested** (9 Dec 2026). PR #86 merged into `sprint-3-staging` as `aa5230a`, with CI passing on the PR head `d79481c`.
 
 ### F-15 Favorites and duplicate (contract 1.0, Issue #73)
 
