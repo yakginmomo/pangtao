@@ -73,6 +73,11 @@ test.describe('F-17 Administrator Creates a User (STS)', () => {
     await expect(dialog.getByText('Password must be 12 to 128 characters')).toBeVisible();
     await expect(create).toBeDisabled();
 
+    // The email check matches the server's: a one-letter top-level domain is refused before sending.
+    await email.fill('erin@example.c');
+    await expect(dialog.getByText('Enter a valid email address')).toBeVisible();
+    await expect(create).toBeDisabled();
+
     // A password equal to the email is refused before sending.
     await email.fill('erin@example.test');
     await password.fill('Erin@example.test');
