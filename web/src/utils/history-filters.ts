@@ -1,5 +1,5 @@
 import { formatCalendarDate } from './date';
-import { formatSatang, parseThbToSatang } from './money';
+import { parseThbToSatang } from './money';
 
 /**
  * F-14 history filters (f-14 §2.2). The applied filters live in the page URL under the API
@@ -31,6 +31,8 @@ export type FilterErrors = Partial<Record<FilterErrorField, string>>;
 const MAX_FILTER_SATANG = 10_000_000_000;
 const MAX_TEXT_LENGTH = 100;
 const SATANG_DIGITS = /^\d+$/;
+/** The THB shape `parseThbToSatang` accepts, so a too-large amount is told apart from a bad one. */
+const THB_SHAPE = /^\d+(?:\.\d{1,2})?$/;
 
 /** Reads the known filters from the URL, first value only, ignoring empty values. */
 export function filtersFromSearchParams(params: URLSearchParams): AppliedFilters {
@@ -74,9 +76,10 @@ export function draftFromFilters(filters: AppliedFilters): FilterDraft {
 
 function amountError(input: string): string | undefined {
   if (input.trim() === '') return undefined;
+  if (!THB_SHAPE.test(input.trim().replace(/,/g, ''))) return 'Enter an amount with at most 2 decimal places.';
+  // parseThbToSatang returns null past the safe-integer range, which is also above the maximum.
   const satang = parseThbToSatang(input);
-  if (satang === null) return 'Enter an amount with at most 2 decimal places.';
-  if (satang > MAX_FILTER_SATANG) return 'Amount must be at most 100,000,000.00 THB.';
+  if (satang === null || satang > MAX_FILTER_SATANG) return 'Amount must be at most 100,000,000.00 THB.';
   return undefined;
 }
 
@@ -127,11 +130,16 @@ export interface FilterChip {
   keys: FilterKey[];
 }
 
+/**
+ * A satang value from the URL as THB text (`100000` → `1,000.00 ฿`). It uses BigInt because the
+ * URL can hold any number of digits, past the safe-integer range `formatSatang` requires.
+ */
 function formatSatangParam(satang: string, withSymbol: boolean): string {
   if (!SATANG_DIGITS.test(satang)) return satang;
-  // Display only: the value is at most 10^10, well inside the safe integer range.
-  const text = formatSatang(Number(satang));
-  return withSymbol ? text : text.replace(/\s*฿$/, '');
+  const value = BigInt(satang);
+  const baht = (value / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const text = `${baht}.${(value % 100n).toString().padStart(2, '0')}`;
+  return withSymbol ? `${text} ฿` : text;
 }
 
 /** One chip per active filter, named in text (f-14 §2.2), in panel order. */
@@ -159,7 +167,10 @@ export function filterChips(filters: AppliedFilters, accountNames: ReadonlyMap<s
   } else if (filters.maxAmount) {
     chips.push({ label: `Amount: up to ${formatSatangParam(filters.maxAmount, true)}`, keys: ['maxAmount'] });
   }
+  // Every value sent to the API gets a chip; an invalid one is then named by the server's 400.
   if (filters.favorite === 'true') chips.push({ label: 'Favorites only', keys: ['favorite'] });
+  else if (filters.favorite === 'false') chips.push({ label: 'Not favorites', keys: ['favorite'] });
+  else if (filters.favorite) chips.push({ label: `Favorite: ${filters.favorite}`, keys: ['favorite'] });
   return chips;
 }
 

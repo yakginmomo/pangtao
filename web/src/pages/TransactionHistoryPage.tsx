@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AppShell } from '../components/AppShell';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -89,10 +89,11 @@ const NOT_FOUND_NOTICE = 'That account was not found';
 
 export const TransactionHistoryPage: React.FC = () => {
   const { refetchUser } = useAuth();
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [limit, setLimit] = useState<number>(DEFAULT_PAGE_SIZE);
   const [notice, setNotice] = useState<string | null>(null);
+  // Page state, not history state, so the 404 notice does not come back on reload.
+  const [filterNotice, setFilterNotice] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // f-14 §2.2: the applied filters are the URL; any change returns to the first page.
@@ -102,8 +103,11 @@ export const TransactionHistoryPage: React.FC = () => {
   const offset = paging.filterKey === filterKey ? paging.offset : 0;
   const setOffset = (next: number) => setPaging({ filterKey, offset: next });
 
-  const applyFilters = (next: AppliedFilters) => setSearchParams(filtersToSearchParams(next));
-  const clearFilters = () => setSearchParams(new URLSearchParams());
+  const applyFilters = (next: AppliedFilters) => {
+    setFilterNotice(null);
+    setSearchParams(filtersToSearchParams(next));
+  };
+  const clearFilters = () => applyFilters({});
 
   const historyQuery = useQuery({
     queryKey: [...transactionsQueryKey, { limit, offset, filters: filterKey }],
@@ -122,17 +126,28 @@ export const TransactionHistoryPage: React.FC = () => {
     if (unauthenticated) void refetchUser();
   }, [unauthenticated, refetchUser]);
 
-  // A filter account that is not the User's (for example a stale shared link) is 404: say so and
-  // drop the account filters, keeping the rest.
+  // f-14 §2.2: a filter account that is not the User's (for example a stale shared link) is 404.
+  // Say so and clear that filter only: the one whose id is not in the User's accounts. Wait for
+  // the accounts list; if it cannot be loaded, clear both account filters.
   const filterAccountNotFound = code === 'NOT_FOUND' && Boolean(filters.accountId || filters.categoryId);
+  const staleFilterKeys = useMemo((): FilterKey[] | null => {
+    if (!filterAccountNotFound || accountsQuery.isPending) return null;
+    const setKeys = (['accountId', 'categoryId'] as const).filter((key) => filters[key] !== undefined);
+    const unknown = setKeys.filter((key) => accountsQuery.isError || !accountNames.has(filters[key]!));
+    return unknown.length > 0 ? unknown : setKeys;
+  }, [filterAccountNotFound, accountsQuery.isPending, accountsQuery.isError, accountNames, filters]);
+  // Adjust state when a value changes (react.dev "You might not need an effect"), not in the effect.
+  const [handledStaleKeys, setHandledStaleKeys] = useState<FilterKey[] | null>(null);
+  if (staleFilterKeys !== handledStaleKeys) {
+    setHandledStaleKeys(staleFilterKeys);
+    if (staleFilterKeys) setFilterNotice(NOT_FOUND_NOTICE);
+  }
   useEffect(() => {
-    if (!filterAccountNotFound) return;
-    setSearchParams(filtersToSearchParams(withoutFilters(filters, ['accountId', 'categoryId'])), {
-      replace: true,
-      state: { filterNotice: NOT_FOUND_NOTICE },
-    });
-  }, [filterAccountNotFound, filters, setSearchParams]);
-  const filterNotice = (location.state as { filterNotice?: string } | null)?.filterNotice ?? null;
+    if (!staleFilterKeys) return;
+    setSearchParams(filtersToSearchParams(withoutFilters(filters, staleFilterKeys)), { replace: true });
+  }, [staleFilterKeys, filters, setSearchParams]);
+  const accountsUnavailable =
+    accountsQuery.isError && !accountsQuery.isFetching && errorCode(accountsQuery.error) !== 'UNAUTHENTICATED';
 
   const filterValidationError = code === 'VALIDATION_ERROR';
   const serverErrors = useMemo(
@@ -179,6 +194,15 @@ export const TransactionHistoryPage: React.FC = () => {
         >
           {chips.length > 0 ? `Filters (${chips.length})` : 'Filters'}
         </button>
+
+        {accountsUnavailable && (
+          <div data-testid="filter-accounts-error">
+            <ErrorBanner
+              message="Unable to load your accounts for the filters."
+              onRetry={() => void accountsQuery.refetch()}
+            />
+          </div>
+        )}
 
         <HistoryFilterPanel
           key={filterKey}
