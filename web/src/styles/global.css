@@ -409,6 +409,67 @@ body {
   cursor: pointer;
 }
 
+/* ── F-16 report tables: amount columns stay readable down to 360 px ── */
+.pt-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-report-table th,
+.pt-report-table td {
+  padding: 0.5rem 0.375rem;
+  border-bottom: 1px solid rgba(216, 206, 190, 0.6);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.pt-report-table thead th {
+  font-weight: 600;
+  color: var(--color-cobalt);
+}
+
+.pt-report-table tbody th {
+  font-weight: 500;
+}
+
+.pt-report-table tfoot th,
+.pt-report-table tfoot td {
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.pt-report-table .pt-num {
+  text-align: right;
+}
+
+.pt-share-bar {
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-full);
+  background: rgba(216, 206, 190, 0.5);
+  overflow: hidden;
+}
+
+.pt-share-bar > span {
+  display: block;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .pt-report-table {
+    font-size: 0.75rem;
+  }
+
+  .pt-report-table th,
+  .pt-report-table td {
+    padding: 0.4rem 0.2rem;
+  }
+}
+
 /* ── F-14 history filters: panel, collapsed toggle at 360 px, active-filter chips ── */
 .pt-filter-panel {
   padding: 1rem 1.25rem;
@@ -802,8 +863,11 @@ body {
     flex-wrap: wrap;
   }
 
+  /* Tighter sides so the seven User links (Reports added by F-16) wrap onto no more lines than
+     the six did, keeping the header height and the Dashboard sections in view (TEST-03.6). */
   .pt-nav-link {
     font-size: 0.8rem;
+    padding: 0.15rem 0.375rem;
   }
 
   .pt-app-user {
