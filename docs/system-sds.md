@@ -90,7 +90,7 @@ Income and expense summaries read only lines whose target account type is Income
 |---|---|---|---|
 | Login | /login | Anonymous | Email and password sign-in |
 | Dashboard | / | User | Balances grouped by account type; current-month income and expense; per account, set an opening balance (F-04) or edit or remove it (F-12) |
-| Transactions | /transactions | User | Paginated history with Favorite toggles and Duplicate actions (F-15); filters arrive in F-14; a voided transaction keeps its place with a Voided badge and a struck-through total (F-13) |
+| Transactions | /transactions | User | Paginated history with Favorite toggles and Duplicate actions (F-15); a filter panel (date from and to, account, category, text, minimum and maximum amount, Favorites only) whose applied filters live in the URL, with removable active-filter chips, "{total} transactions match", inline validation and a "No transactions match these filters." state; below 640 px the panel opens from a **Filters** button showing the active count (F-14); a voided transaction keeps its place with a Voided badge and a struck-through total (F-13) |
 | Transaction detail | /transactions/:id | User | One transaction with its allocation lines; Favorite toggle and Duplicate (F-15); Edit and Void for an active Payment or Receipt, "Voided on" and "Edited" marks, and a pointer to the Dashboard for an opening balance (F-13) |
 | Edit transaction | /transactions/:id/edit | User | The New transaction form pre-filled, with the kind fixed; Save waits for a change (F-13) |
 | New transaction | /transactions/new | User | Pay and Receive tabs with an allocation-lines editor; `?tab=payment\|receive` opens a tab, `?duplicateOf=:id` pre-fills a new copy with today's date (F-15), and target groups name each line's meaning (for example Lend, Borrow, Loan repayment; F-10; Transfer to and Transfer from another Cash account; F-11) |
@@ -137,7 +137,7 @@ Sprint 2 adds the Accounts (F-09) and Loans (F-10) screens to the navigation; Sp
 | PATCH /transactions/:id | User | Replace a Payment or Receipt with its full new version; the kind is fixed (F-13) |
 | POST /transactions/:id/void | User | Void a Payment or Receipt; it stays in history (F-13) |
 | PATCH /transactions/:id/favorite | User | Mark or unmark a Payment or Receipt as favorite without changing `updated_at` (F-15) |
-| GET /transactions | User | History, voided transactions included and marked (F-13); optional `favorite=true\|false` filter, strict query parameters, and `isFavorite` on items (F-15) |
+| GET /transactions | User | History, voided transactions included and marked (F-13); optional `favorite=true\|false` filter, strict query parameters, and `isFavorite` on items (F-15); optional `from`, `to` (inclusive `txn_date`), `accountId` (source or any line target; the caller's Cash or Loan account), `categoryId` (any line target; the caller's Income or Expense account), `q` (1–100 characters, case-insensitive in the memo and line notes, `%` `_` `\` literal) and `minAmount`, `maxAmount` (inclusive, integer satang), all ANDed; a filter account that is not the caller's is 404 (F-14) |
 | GET /transactions/:id | User | One transaction with lines, voided or not, including `isFavorite` (F-15) |
 | GET /summary/income-expense?from&to | User | Income, expense, net |
 | GET /loans | User | Outstanding Loan Given and Loan Taken balances with totals, including card debt (F-10) |
