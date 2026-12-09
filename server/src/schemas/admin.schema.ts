@@ -19,3 +19,10 @@ export const UpdateUserStatusSchema = z
 
 export type ListUsersQueryDto = z.infer<typeof ListUsersQuerySchema>;
 export type UpdateUserStatusDto = z.infer<typeof UpdateUserStatusSchema>;
+
+/** POST /api/v1/admin/users (f-17 §1). Not implemented yet (F-17 RED): accepts any body unchanged. */
+export const CreateUserSchema = z
+  .object({ email: z.string(), displayName: z.string(), password: z.string() })
+  .passthrough();
+
+export type CreateUserDto = z.infer<typeof CreateUserSchema>;
