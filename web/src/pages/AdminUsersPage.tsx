@@ -1,20 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell } from '../components/AppShell';
+import { CreateUserDialog } from '../components/CreateUserDialog';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
-import { fetchUsers, updateUserStatus } from '../api/admin.api';
-import { AdminUser } from '../types/admin.types';
-import { ApiErrorResponse } from '../types/auth.types';
+import { adminUsersQueryKey, fetchUsers, updateUserStatus } from '../api/admin.api';
+import { errorCode, errorMessage } from '../api/http';
+import { AdminUser, AdminUsersResponse } from '../types/admin.types';
 import { colors, font, radius, space, zIndex } from '../styles/theme';
 
 const PAGE_LIMIT = 50;
 const SKELETON_ROWS = 4;
-
-function errorMessage(error: unknown, fallback: string): string {
-  const candidate = error as Partial<ApiErrorResponse> | undefined;
-  return candidate?.error?.message ?? fallback;
-}
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString('en-GB', {
@@ -74,45 +71,31 @@ interface PendingChange {
 }
 
 export const AdminUsersPage: React.FC = () => {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, refetchUser } = useAuth();
+  const queryClient = useQueryClient();
+  const usersQuery = useQuery({ queryKey: adminUsersQueryKey, queryFn: () => fetchUsers(PAGE_LIMIT, 0) });
 
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingChange | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createdName, setCreatedName] = useState<string | null>(null);
+
+  const users = usersQuery.data?.items ?? [];
   const activeCount = users.filter((item) => item.isActive).length;
+  // Skeleton on the first load and while Retry recovers from an error.
+  const isLoading = usersQuery.isPending || (usersQuery.isError && usersQuery.isFetching);
 
+  // An expired session re-checks the user, and the route guard then sends them to /login.
+  const unauthenticated = errorCode(usersQuery.error) === 'UNAUTHENTICATED';
   useEffect(() => {
-    let active = true;
-    fetchUsers(PAGE_LIMIT, 0)
-      .then((data) => {
-        if (!active) return;
-        setUsers(data.items);
-        setLoadError(null);
-      })
-      .catch((error: unknown) => {
-        if (active) setLoadError(errorMessage(error, 'Unable to load users. Please try again.'));
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (unauthenticated) void refetchUser();
+  }, [unauthenticated, refetchUser]);
 
-  const retryLoad = () => {
-    setIsLoading(true);
-    setLoadError(null);
-    fetchUsers(PAGE_LIMIT, 0)
-      .then((data) => setUsers(data.items))
-      .catch((error: unknown) =>
-        setLoadError(errorMessage(error, 'Unable to load users. Please try again.'))
-      )
-      .finally(() => setIsLoading(false));
-  };
+  const loadError =
+    usersQuery.isError && !usersQuery.isFetching && !unauthenticated
+      ? errorMessage(usersQuery.error, 'Unable to load users. Please try again.')
+      : null;
 
   // Close the confirmation dialog with Escape unless a save is in flight.
   useEffect(() => {
@@ -144,30 +127,83 @@ export const AdminUsersPage: React.FC = () => {
     setActionError(null);
     try {
       const updated = await updateUserStatus(pending.user.id, pending.nextActive);
-      setUsers((previous) => previous.map((item) => (item.id === updated.id ? updated : item)));
+      // The row updates in place at once; the refetch then confirms it.
+      queryClient.setQueryData<AdminUsersResponse>(adminUsersQueryKey, (previous) =>
+        previous ? { ...previous, items: previous.items.map((item) => (item.id === updated.id ? updated : item)) } : previous
+      );
+      void queryClient.invalidateQueries({ queryKey: adminUsersQueryKey });
       setPending(null);
     } catch (error) {
+      if (errorCode(error) === 'UNAUTHENTICATED') {
+        await refetchUser();
+        return;
+      }
       setActionError(errorMessage(error, 'Unable to update this user. Please try again.'));
     } finally {
       setIsSaving(false);
     }
   };
 
+  const openCreate = () => {
+    setCreatedName(null);
+    setIsCreating(true);
+  };
+
+  // f-17 §1 step 3: close, reload the list and tell the Administrator to hand the password over.
+  const onUserCreated = (created: AdminUser) => {
+    setIsCreating(false);
+    setCreatedName(created.displayName);
+    void queryClient.invalidateQueries({ queryKey: adminUsersQueryKey });
+  };
+
   return (
     <AppShell>
       <div>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.5rem' }}>
-          User Account Administration
-        </h2>
-        <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>
-          Manage platform users and access activation.
-        </p>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: space[3],
+            marginBottom: '1.5rem',
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.5rem' }}>
+              User Account Administration
+            </h2>
+            <p style={{ color: '#64748b', margin: 0 }}>Manage platform users and access activation.</p>
+          </div>
+          <button type="button" className="pt-btn-primary" data-testid="create-user-open" onClick={openCreate}>
+            <Icon name="person_add" size={1.125} />
+            Create user
+          </button>
+        </div>
 
-        {loadError && <ErrorBanner message={loadError} onRetry={retryLoad} />}
+        {createdName && (
+          <div
+            role="status"
+            data-testid="create-user-success"
+            style={{
+              marginBottom: space[4],
+              padding: `${space[3]} ${space[4]}`,
+              borderRadius: radius.md,
+              border: '1px solid rgba(22, 101, 52, 0.25)',
+              backgroundColor: 'rgba(22, 101, 52, 0.08)',
+              color: '#166534',
+              fontSize: font.size.sm,
+            }}
+          >
+            {createdName} was created. Give them the initial password yourself; Pangtao does not send it.
+          </div>
+        )}
+
+        {loadError && <ErrorBanner message={loadError} onRetry={() => void usersQuery.refetch()} />}
 
         {isLoading ? (
           <SkeletonTable />
-        ) : loadError ? null : users.length === 0 ? (
+        ) : usersQuery.isError ? null : users.length === 0 ? (
           <div
             data-testid="admin-users-empty"
             className="pt-card" style={{ ...cardStyle, padding: space[8], textAlign: 'center', color: colors.textMuted }}
@@ -272,6 +308,8 @@ export const AdminUsersPage: React.FC = () => {
         )}
       </div>
 
+      {isCreating && <CreateUserDialog onClose={() => setIsCreating(false)} onCreated={onUserCreated} />}
+
       {pending && (
         <div
           data-testid="confirm-modal"
@@ -320,15 +358,7 @@ export const AdminUsersPage: React.FC = () => {
                 type="button"
                 onClick={closeConfirm}
                 disabled={isSaving}
-                style={{
-                  padding: '0.45rem 0.9rem',
-                  borderRadius: radius.md,
-                  border: `1px solid ${colors.border}`,
-                  backgroundColor: colors.porcelain,
-                  color: colors.textPrimary,
-                  fontWeight: font.weight.medium,
-                  cursor: isSaving ? 'not-allowed' : 'pointer',
-                }}
+                className="pt-btn-secondary"
               >
                 Cancel
               </button>

@@ -1,6 +1,6 @@
 # F-18 Product Hardening: Engineering Contract
 
-Requirements: NFR-07, NFR-08; regression of NFR-02, NFR-03, NFR-04 · Depends on: all features (runs last) · Issue: to open · Contract version: 1.0 (see [version history](README.md#8-contract-version-history)) · Suggested branch: `feature/F-18-hardening`
+Requirements: NFR-07, NFR-08; regression of NFR-02, NFR-03, NFR-04 · Depends on: all features (runs last) · Issue: #77 · Contract version: 1.0 (see [version history](README.md#8-contract-version-history)) · Suggested branch: `feature/F-18-hardening`
 
 Shared conventions and error codes are in [Sprint 1 README](../sprint-1/README.md) §2 and [Sprint 3 README](README.md) §2; the Sprint 3 Definition of Done is in [Sprint 3 README](README.md) §5.
 

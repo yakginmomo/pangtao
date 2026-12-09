@@ -10,6 +10,7 @@ import { TransactionHistoryPage } from '../pages/TransactionHistoryPage';
 import { TransactionDetailPage } from '../pages/TransactionDetailPage';
 import { EditTransactionPage } from '../pages/EditTransactionPage';
 import { FavoritesPage } from '../pages/FavoritesPage';
+import { ReportsPage } from '../pages/ReportsPage';
 import { SummaryPage } from '../pages/SummaryPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -86,6 +87,14 @@ export const AppRouter: React.FC = () => {
         element={
           <ProtectedRoute allowedRole="USER">
             <SummaryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute allowedRole="USER">
+            <ReportsPage />
           </ProtectedRoute>
         }
       />

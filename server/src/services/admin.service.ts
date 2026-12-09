@@ -1,7 +1,9 @@
 import { Prisma, Role } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { AppError } from '../middleware/error.middleware.js';
-import type { ListUsersQueryDto } from '../schemas/admin.schema.js';
+import { hashPassword } from '../utils/hash.util.js';
+import { emailExistsError, mapDuplicateEmail } from './admin.rules.js';
+import type { CreateUserDto, ListUsersQueryDto } from '../schemas/admin.schema.js';
 
 /**
  * BR-02 (Admin Isolation): only non-financial profile metadata is ever selected.
@@ -39,6 +41,36 @@ export class AdminService {
     ]);
 
     return { items, total, limit: query.limit, offset: query.offset };
+  }
+
+  /**
+   * F-17 (FR-07, S3-D5, BR-02): creates a User with an initial password and nothing else:
+   * no session, account or transaction. The password is hashed before the transaction so
+   * the transaction stays short; the existence check and the insert share one transaction,
+   * and the unique index maps a concurrent duplicate to the same 409 (AC-17.3).
+   */
+  async createUser(dto: CreateUserDto): Promise<UserProfile> {
+    const passwordHash = await hashPassword(dto.password);
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const existing = await tx.user.findUnique({ where: { email: dto.email }, select: { id: true } });
+        if (existing) {
+          throw emailExistsError();
+        }
+        return tx.user.create({
+          data: {
+            email: dto.email,
+            displayName: dto.displayName,
+            passwordHash,
+            role: Role.USER,
+            isActive: true,
+          },
+          select: USER_PROFILE_SELECT,
+        });
+      });
+    } catch (error) {
+      throw mapDuplicateEmail(error);
+    }
   }
 
   /**

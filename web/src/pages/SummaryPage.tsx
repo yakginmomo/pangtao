@@ -4,12 +4,14 @@ import { AppShell } from '../components/AppShell';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useAuth } from '../context/AuthContext';
 import { fetchSummary, summaryQueryKey } from '../api/summary.api';
-import { errorCode, errorMessage } from '../api/http';
+import { errorCode, errorMessage, validationIssues } from '../api/http';
 import { formatSatang, formatSignedSatang } from '../utils/money';
 import { formatCalendarDate, monthRange } from '../utils/date';
 import { colors, font, radius, space } from '../styles/theme';
 
 type Preset = 'this-month' | 'last-month' | 'custom';
+
+const RANGE_FIELDS = ['from', 'to'] as const;
 
 const PRESETS: ReadonlyArray<{ key: Preset; label: string }> = [
   { key: 'this-month', label: 'This Month' },
@@ -45,20 +47,6 @@ const presetButton = (active: boolean): React.CSSProperties => ({
   fontWeight: font.weight.semibold,
   cursor: 'pointer',
 });
-
-const dateInputStyle: React.CSSProperties = {
-  display: 'block',
-  width: '100%',
-  minWidth: 0,
-  marginTop: space[1],
-  padding: '0.4rem 0.5rem',
-  borderRadius: radius.md,
-  border: `1px solid ${colors.parchment}`,
-  backgroundColor: colors.surfaceInput,
-  color: colors.textPrimary,
-  fontFamily: font.family,
-  fontSize: font.size.sm,
-};
 
 const MetricCard: React.FC<{ label: string; value: string; testId: string; accent: string }> = ({
   label,
@@ -160,6 +148,11 @@ export const SummaryPage: React.FC = () => {
     if (unauthenticated) void refetchUser();
   }, [unauthenticated, refetchUser]);
 
+  // S3-03 (NFR-08): a server VALIDATION_ERROR on the range is shown on the range, not as a Retry banner.
+  const serverRangeIssues = rangeValid && !summaryQuery.isFetching ? validationIssues(summaryQuery.error, RANGE_FIELDS) : {};
+  const serverRangeError = serverRangeIssues.from ?? serverRangeIssues.to ?? null;
+  const shownRangeError = rangeError ?? serverRangeError;
+
   const summary = summaryQuery.data;
   const showSkeleton =
     rangeValid && (summaryQuery.isPending || (summaryQuery.isError && summaryQuery.isFetching));
@@ -217,11 +210,14 @@ export const SummaryPage: React.FC = () => {
                 <input
                   type="date"
                   data-testid="summary-range-from"
+                  aria-invalid={serverRangeIssues.from !== undefined}
+                  aria-describedby={shownRangeError ? 'summary-range-error' : undefined}
                   value={customRange.from}
                   onChange={(event) =>
                     setCustomRange((current) => ({ ...current, from: event.target.value }))
                   }
-                  style={dateInputStyle}
+                  className={`pt-glass-input${serverRangeIssues.from !== undefined ? ' pt-glass-input--error' : ''}`}
+                  style={{ marginTop: space[1] }}
                 />
               </label>
               <label
@@ -236,18 +232,22 @@ export const SummaryPage: React.FC = () => {
                 <input
                   type="date"
                   data-testid="summary-range-to"
+                  aria-invalid={serverRangeIssues.to !== undefined}
+                  aria-describedby={shownRangeError ? 'summary-range-error' : undefined}
                   value={customRange.to}
                   onChange={(event) =>
                     setCustomRange((current) => ({ ...current, to: event.target.value }))
                   }
-                  style={dateInputStyle}
+                  className={`pt-glass-input${serverRangeIssues.to !== undefined ? ' pt-glass-input--error' : ''}`}
+                  style={{ marginTop: space[1] }}
                 />
               </label>
             </div>
           )}
 
-          {rangeError && (
+          {shownRangeError && (
             <p
+              id="summary-range-error"
               data-testid="summary-range-error"
               role="status"
               style={{
@@ -257,7 +257,7 @@ export const SummaryPage: React.FC = () => {
                 color: NEGATIVE_COLOR,
               }}
             >
-              {rangeError}
+              {shownRangeError}
             </p>
           )}
 
@@ -271,7 +271,7 @@ export const SummaryPage: React.FC = () => {
           </p>
         </section>
 
-        {rangeValid && summaryQuery.isError && !summaryQuery.isFetching && (
+        {rangeValid && summaryQuery.isError && !summaryQuery.isFetching && !serverRangeError && (
           <ErrorBanner
             message={errorMessage(summaryQuery.error, 'Unable to load your summary. Please try again.')}
             onRetry={() => void summaryQuery.refetch()}

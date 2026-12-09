@@ -20,3 +20,10 @@ export interface AdminUsersResponse {
 export interface AdminUserResponse {
   user: AdminUser;
 }
+
+/** f-17 §2.1: POST /api/v1/admin/users takes exactly these fields. */
+export interface CreateUserRequest {
+  email: string;
+  displayName: string;
+  password: string;
+}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell } from '../components/AppShell';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -233,6 +233,14 @@ export const TransactionForm: React.FC<{
   duplicateNotice?: string;
 }> = ({ existing, duplicate, duplicateNotice }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Opened from another screen of the app: Back and Cancel return there; a direct visit goes to the Dashboard.
+  const cameFromApp = location.key !== 'default';
+  const leave = () => {
+    if (existing) navigate(`/transactions/${existing.id}`);
+    else if (cameFromApp) navigate(-1);
+    else navigate('/');
+  };
   const queryClient = useQueryClient();
   const { refetchUser } = useAuth();
   const accountsQuery = useQuery({ queryKey: accountsQueryKey, queryFn: fetchAccounts });
@@ -436,8 +444,15 @@ export const TransactionForm: React.FC<{
     .map((type) => ({ type, items: targets.filter((t) => t.type === type) }))
     .filter((group) => group.items.length > 0);
 
+  // Nothing entered yet is not "Fully allocated": the status waits for a total or a line amount.
   const remainingLabel =
-    remaining === 0 ? 'Fully allocated' : remaining > 0 ? 'Still to allocate' : 'Over-allocated';
+    totalSatang === null && allocated === 0
+      ? 'Enter the total amount'
+      : remaining === 0
+        ? 'Fully allocated'
+        : remaining > 0
+          ? 'Still to allocate'
+          : 'Over-allocated';
 
   const tabStyle = (active: boolean): React.CSSProperties =>
     active
@@ -450,11 +465,15 @@ export const TransactionForm: React.FC<{
         <p style={{ margin: 0, marginBottom: space[2], fontSize: font.size.sm }}>
           <Link
             to={existing ? `/transactions/${existing.id}` : '/'}
+            onClick={(event) => {
+              event.preventDefault();
+              leave();
+            }}
             className="pt-icon-link"
             style={{ color: colors.textSecondary, display: 'inline-flex', alignItems: 'center', gap: space[1] }}
           >
             <Icon name="arrow_back" size={1.125} />
-            <span>{existing ? 'Back to transaction' : 'Back to dashboard'}</span>
+            <span>{existing ? 'Back to transaction' : cameFromApp ? 'Back' : 'Back to dashboard'}</span>
           </Link>
         </p>
         <h2 style={{ fontSize: font.size['2xl'], fontWeight: font.weight.semibold, color: colors.textPrimary, marginBottom: space[4] }}>
@@ -623,7 +642,7 @@ export const TransactionForm: React.FC<{
                 Allocation lines
               </h3>
               {!source && (
-                <p style={{ marginTop: 0, color: colors.textMuted, fontSize: font.size.sm }}>{config.targetHint}</p>
+                <p style={{ marginTop: 0, marginBottom: space[4], color: colors.textMuted, fontSize: font.size.sm }}>{config.targetHint}</p>
               )}
 
               <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space[4] }}>
@@ -723,7 +742,7 @@ export const TransactionForm: React.FC<{
                               clearErrors();
                               setLines((current) => current.filter((l) => l.key !== line.key));
                             }}
-                            style={{ ...secondaryButton, display: 'inline-flex', alignItems: 'center', gap: space[1] }}
+                            className="pt-btn-secondary"
                           >
                             <Icon name="delete" size={1.125} />
                             Remove
@@ -742,7 +761,8 @@ export const TransactionForm: React.FC<{
                   clearErrors();
                   setLines((current) => [...current, newLine()]);
                 }}
-                style={{ ...secondaryButton, marginTop: space[4], display: 'inline-flex', alignItems: 'center', gap: space[1] }}
+                className="pt-btn-secondary"
+                style={{ marginTop: space[4] }}
               >
                 <Icon name="add" size={1.125} />
                 Add line
@@ -788,9 +808,9 @@ export const TransactionForm: React.FC<{
               <button
                 type="button"
                 data-testid={existing ? 'edit-cancel' : undefined}
-                onClick={() => navigate(existing ? `/transactions/${existing.id}` : '/')}
+                onClick={leave}
                 disabled={mutation.isPending}
-                style={secondaryButton}
+                className="pt-btn-secondary"
               >
                 Cancel
               </button>

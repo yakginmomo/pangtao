@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { correctOpeningBalance, createOpeningBalance } from '../api/accounts.api';
-import { errorCode, errorMessage } from '../api/http';
+import { errorCode, errorMessage, validationIssues } from '../api/http';
 import { useAuth } from '../context/AuthContext';
 import { Account, OpeningBalanceTransaction } from '../types/account.types';
 import { formatSatang, parseThbToSatang } from '../utils/money';
@@ -26,6 +26,10 @@ const labelStyle: React.CSSProperties = {
   color: colors.textSecondary,
 };
 
+type OpeningField = 'amount' | 'date';
+
+const OPENING_FIELDS: readonly OpeningField[] = ['amount', 'date'];
+
 /**
  * f-04 §2.2: amount in THB (converted to satang) and a date no later than today in
  * Bangkok. Inline validation runs before any request; the server stays authoritative.
@@ -43,6 +47,8 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
   const [amount, setAmount] = useState(initialAmount);
   const [date, setDate] = useState(initialDate);
   const [fieldError, setFieldError] = useState<string | null>(null);
+  // Which input the message belongs to, so that input is marked invalid (S3-01).
+  const [errorField, setErrorField] = useState<OpeningField>('amount');
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const { refetchUser } = useAuth();
@@ -68,22 +74,26 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
     if (unchanged) return;
     setFieldError(null);
     setServerError(null);
+    const showFieldError = (field: OpeningField, message: string) => {
+      setErrorField(field);
+      setFieldError(message);
+    };
 
     const satang = parseThbToSatang(amount);
     if (satang === null) {
-      setFieldError('Enter a valid amount in THB with at most 2 decimal places.');
+      showFieldError('amount', 'Enter a valid amount in THB with at most 2 decimal places.');
       return;
     }
     if (satang > MAX_AMOUNT_SATANG) {
-      setFieldError('Amount must not exceed 100,000,000.00 THB.');
+      showFieldError('amount', 'Amount must not exceed 100,000,000.00 THB.');
       return;
     }
     if (!date) {
-      setFieldError('Choose a date.');
+      showFieldError('date', 'Choose a date.');
       return;
     }
     if (isFutureDate(date)) {
-      setFieldError('Date cannot be later than today.');
+      showFieldError('date', 'Date cannot be later than today.');
       return;
     }
 
@@ -101,6 +111,13 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
       // F-01 §2.2: a 401 means the session expired; re-check the user so the route guard redirects.
       if (errorCode(error) === 'UNAUTHENTICATED') {
         await refetchUser();
+        return;
+      }
+      // S3-01 (NFR-08): a server validation error on amount or date goes on that field.
+      const issues = validationIssues(error, OPENING_FIELDS);
+      const field = OPENING_FIELDS.find((name) => issues[name] !== undefined);
+      if (field) {
+        showFieldError(field, issues[field]!);
         return;
       }
       setServerError(errorMessage(error, 'Unable to save the opening balance. Please try again.'));
@@ -163,15 +180,15 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
             <input
               id="opening-amount"
               data-testid="opening-amount"
-              className={`pt-glass-input${fieldError ? ' pt-glass-input--error' : ''}`}
+              className={`pt-glass-input${fieldError && errorField === 'amount' ? ' pt-glass-input--error' : ''}`}
               type="text"
               inputMode="decimal"
               autoComplete="off"
               placeholder="0.00"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
-              aria-invalid={fieldError !== null}
-              aria-describedby={fieldError ? 'opening-balance-error' : undefined}
+              aria-invalid={fieldError !== null && errorField === 'amount'}
+              aria-describedby={fieldError && errorField === 'amount' ? 'opening-balance-error' : undefined}
             />
           </div>
 
@@ -182,11 +199,13 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
             <input
               id="opening-date"
               data-testid="opening-date"
-              className="pt-glass-input"
+              className={`pt-glass-input${fieldError && errorField === 'date' ? ' pt-glass-input--error' : ''}`}
               type="date"
               max={today}
               value={date}
               onChange={(event) => setDate(event.target.value)}
+              aria-invalid={fieldError !== null && errorField === 'date'}
+              aria-describedby={fieldError && errorField === 'date' ? 'opening-balance-error' : undefined}
             />
           </div>
 
@@ -213,15 +232,7 @@ export const OpeningBalanceDialog: React.FC<OpeningBalanceDialogProps> = ({
               type="button"
               onClick={close}
               disabled={isSaving}
-              style={{
-                padding: '0.45rem 0.9rem',
-                borderRadius: radius.md,
-                border: `1px solid ${colors.border}`,
-                backgroundColor: colors.porcelain,
-                color: colors.textPrimary,
-                fontWeight: font.weight.medium,
-                cursor: isSaving ? 'not-allowed' : 'pointer',
-              }}
+              className="pt-btn-secondary"
             >
               Cancel
             </button>

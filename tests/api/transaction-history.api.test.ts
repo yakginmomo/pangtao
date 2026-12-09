@@ -5,6 +5,7 @@ import { prisma } from '../../server/src/prisma.js';
 import { resetDatabase, createTestSession } from '../helpers/db.helper.js';
 import { clearRateLimitStore } from '../../server/src/middleware/rate-limit.middleware.js';
 import { insertDemoLedger } from '../helpers/ledger.helper.js';
+import { buildHistoryWhere } from '../../server/src/services/transaction.service.js';
 
 const TRANSACTIONS_URL = '/api/v1/transactions';
 const HISTORY_INDEX = 'transactions_user_id_txn_date_created_at_idx';
@@ -282,5 +283,24 @@ describe('F-07 Transaction History (STS)', () => {
       ORDER BY txn_date DESC, created_at DESC, id DESC
       LIMIT 50 OFFSET 0`;
     expect(plan.map((row) => row['QUERY PLAN']).join('\n')).toContain(HISTORY_INDEX);
+
+    // f-14 §5: a filtered page, built by the same where builder the service uses, still starts
+    // from the user_id index (the line filters are EXISTS sub-queries, not row-duplicating joins).
+    // The filter is broad, as a history page usually is. A category matching only a few lines is
+    // planned from allocation_lines instead, which is cheaper still; F-18 times both (NFR-07).
+    await prisma.$executeRawUnsafe('ANALYZE allocation_lines');
+    const where = buildHistoryWhere(seededUsers.alice.id, {
+      from: '2023-01-01',
+      to: '2026-12-31',
+      accountId,
+      q: 'a',
+      minAmount: 100n,
+      maxAmount: 10_000_000n,
+    });
+    const filteredPlan = await prisma.$queryRaw<Array<{ 'QUERY PLAN': string }>>`
+      EXPLAIN SELECT t.id FROM transactions t WHERE ${where}
+      ORDER BY t.txn_date DESC, t.created_at DESC, t.id DESC
+      LIMIT 50 OFFSET 0`;
+    expect(filteredPlan.map((row) => row['QUERY PLAN']).join('\n')).toContain(HISTORY_INDEX);
   });
 });

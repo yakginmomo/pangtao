@@ -30,16 +30,24 @@ export async function createTransaction(input: CreateTransactionInput): Promise<
   return data.transaction;
 }
 
-/** GET /api/v1/transactions?limit&offset&favorite — newest first (f-07 §2.1, f-15 §2.1). */
+/**
+ * GET /api/v1/transactions?limit&offset&favorite&from&to&accountId&categoryId&q&minAmount&maxAmount
+ * — newest first (f-07 §2.1, f-15 §2.1, f-14 §2.1). `filters` holds API values (satang amounts).
+ */
 export async function fetchTransactions(
   limit: number,
   offset: number,
-  options?: { favorite?: boolean }
+  options?: { favorite?: boolean; filters?: Readonly<Record<string, string | undefined>> }
 ): Promise<TransactionHistoryPage> {
-  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(options?.filters ?? {})) {
+    if (value !== undefined && value !== '') params.set(key, value);
+  }
   if (options?.favorite !== undefined) {
     params.set('favorite', String(options.favorite));
   }
+  params.set('limit', String(limit));
+  params.set('offset', String(offset));
   const res = await fetch(`/api/v1/transactions?${params.toString()}`, { credentials: 'include' });
   return handleResponse<TransactionHistoryPage>(res);
 }

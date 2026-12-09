@@ -217,6 +217,8 @@ test.describe('F-15 Favorites and Duplicate (STS)', () => {
     // Bob has no favorites -> empty state.
     await page.context().clearCookies();
     await loginAs(page, 'bob@example.test');
+    // At 360 px the links are in the menu.
+    await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByTestId('nav-favorites').click();
     await expect(page.getByTestId('favorites-empty')).toContainText(
       'No favorites yet. Use the star on a transaction to add one.'

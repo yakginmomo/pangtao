@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { accountsQueryKey, createAccount, fetchAccounts, updateAccount } from '../api/accounts.api';
 import { transactionsQueryKey } from '../api/transactions.api';
 import { loansQueryKey } from '../api/loans.api';
-import { errorCode, errorMessage } from '../api/http';
+import { errorCode, errorMessage, validationIssues } from '../api/http';
 import { Account, AccountSubtype, AccountType, CreateAccountInput } from '../types/account.types';
 import { formatSatang } from '../utils/money';
 import { colors, font, radius, space } from '../styles/theme';
@@ -18,7 +18,7 @@ const MAX_NAME_LENGTH = 60;
 const TYPE_SECTIONS: ReadonlyArray<{ type: AccountType; title: string }> = [
   { type: 'CASH', title: 'Cash' },
   { type: 'LOAN_TAKEN', title: 'Debts (Loan Taken)' },
-  { type: 'LOAN_GIVEN', title: 'Owed to me (Loan Given)' },
+  { type: 'LOAN_GIVEN', title: 'Owed to Me (Loan Given)' },
   { type: 'INCOME', title: 'Income' },
   { type: 'EXPENSE', title: 'Expense' },
 ];
@@ -83,10 +83,17 @@ const AccountsSkeleton: React.FC = () => (
   </div>
 );
 
-/** Server details[].field → inline message; a duplicate name is shown under Name (f-09 §2.2). */
-function serverNameMessage(error: unknown): string | null {
-  if (errorCode(error) === 'ACCOUNT_NAME_EXISTS') return NAME_EXISTS_MESSAGE;
-  return null;
+type AccountField = 'name' | 'type' | 'subtype';
+type AccountFieldErrors = Partial<Record<AccountField, string>>;
+const ACCOUNT_FIELDS: readonly AccountField[] = ['name', 'type', 'subtype'];
+
+/**
+ * Server errors that belong to a field (f-09 §2.2): a duplicate name under Name, and each
+ * VALIDATION_ERROR `details[]` entry's issue under the field it names (S3-02, NFR-08).
+ */
+function serverFieldErrors(error: unknown): AccountFieldErrors {
+  if (errorCode(error) === 'ACCOUNT_NAME_EXISTS') return { name: NAME_EXISTS_MESSAGE };
+  return validationIssues(error, ACCOUNT_FIELDS);
 }
 
 const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
@@ -114,7 +121,7 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
         await refetchUser();
         return;
       }
-      setServerError(serverNameMessage(error) ?? errorMessage(error, 'Unable to save the change. Please try again.'));
+      setServerError(serverFieldErrors(error).name ?? errorMessage(error, 'Unable to save the change. Please try again.'));
     },
   });
 
@@ -142,8 +149,9 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
       className="pt-section-row"
       style={{ display: 'flex', flexDirection: 'column', gap: space[2], borderTop: `1px solid ${colors.border}` }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: space[3], flexWrap: 'wrap' }}>
-        <span style={{ flex: '1 1 10rem', minWidth: 0 }}>
+      {/* The balance always stays on the right of the name; a long name wraps instead (360 px). */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: space[3] }}>
+        <span style={{ flex: '1 1 0', minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: font.size.base, fontWeight: font.weight.medium, color: colors.textPrimary, overflowWrap: 'anywhere' }}>
             {account.name}
           </span>
@@ -180,7 +188,7 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
             <button type="submit" className="pt-btn-primary" data-testid="rename-save" disabled={!canSaveRename}>
               Save
             </button>
-            <button type="button" className="pt-pill-btn" data-testid="rename-cancel" onClick={() => setRenaming(false)}>
+            <button type="button" className="pt-btn-secondary" data-testid="rename-cancel" onClick={() => setRenaming(false)}>
               Cancel
             </button>
           </span>
@@ -206,7 +214,7 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
             >
               Archive
             </button>
-            <button type="button" className="pt-pill-btn" data-testid="archive-cancel" onClick={() => setConfirmingArchive(false)}>
+            <button type="button" className="pt-btn-secondary" data-testid="archive-cancel" onClick={() => setConfirmingArchive(false)}>
               Cancel
             </button>
           </span>
@@ -260,6 +268,7 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
   const [subtype, setSubtype] = useState<AccountSubtype | ''>('');
   const [touched, setTouched] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [selectErrors, setSelectErrors] = useState<Omit<AccountFieldErrors, 'name'>>({});
 
   const subtypeOptions = SUBTYPES_FOR_TYPE[type] ?? [];
   const localError = touched ? nameError(name) : null;
@@ -278,7 +287,13 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
         await refetchUser();
         return;
       }
-      setServerError(serverNameMessage(error) ?? errorMessage(error, 'Unable to create the account. Please try again.'));
+      const fields = serverFieldErrors(error);
+      if (Object.keys(fields).length > 0) {
+        setServerError(fields.name ?? null);
+        setSelectErrors({ type: fields.type, subtype: fields.subtype });
+        return;
+      }
+      setServerError(errorMessage(error, 'Unable to create the account. Please try again.'));
     },
   });
 
@@ -288,6 +303,7 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
     // Invalid input is never sent (f-09 §2.2).
     if (!valid || mutation.isPending) return;
     setServerError(null);
+    setSelectErrors({});
     mutation.mutate({ name: name.trim(), type, ...(subtype ? { subtype } : {}) });
   };
 
@@ -299,7 +315,8 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
       onSubmit={submit}
       noValidate
       className="pt-card"
-      style={{ borderRadius: radius.xl, padding: space[5], display: 'grid', gap: space[4], marginBottom: space[6] }}
+      // Fields stop at 32rem on wide screens instead of stretching across the card.
+      style={{ borderRadius: radius.xl, padding: space[5], display: 'grid', gridTemplateColumns: 'minmax(0, 32rem)', gap: space[4], marginBottom: space[6] }}
     >
       <div>
         <label htmlFor="new-account-name" style={labelStyle}>
@@ -332,12 +349,15 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
         <select
           id="new-account-type"
           data-testid="new-account-type"
-          className="pt-glass-input"
+          className={`pt-glass-input${selectErrors.type ? ' pt-glass-input--error' : ''}`}
           value={type}
           onChange={(event) => {
             setType(event.target.value as AccountType);
             setSubtype('');
+            setSelectErrors({});
           }}
+          aria-invalid={Boolean(selectErrors.type)}
+          aria-describedby={selectErrors.type ? 'new-account-type-error' : undefined}
         >
           {TYPE_SECTIONS.map(({ type: value }) => (
             <option key={value} value={value}>
@@ -345,6 +365,11 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
             </option>
           ))}
         </select>
+        {selectErrors.type && (
+          <p id="new-account-type-error" data-testid="new-account-type-error" role="alert" style={fieldErrorStyle}>
+            {selectErrors.type}
+          </p>
+        )}
       </div>
 
       {subtypeOptions.length > 0 && (
@@ -355,9 +380,14 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
           <select
             id="new-account-subtype"
             data-testid="new-account-subtype"
-            className="pt-glass-input"
+            className={`pt-glass-input${selectErrors.subtype ? ' pt-glass-input--error' : ''}`}
             value={subtype}
-            onChange={(event) => setSubtype(event.target.value as AccountSubtype | '')}
+            onChange={(event) => {
+              setSubtype(event.target.value as AccountSubtype | '');
+              setSelectErrors((previous) => ({ ...previous, subtype: undefined }));
+            }}
+            aria-invalid={Boolean(selectErrors.subtype)}
+            aria-describedby={selectErrors.subtype ? 'new-account-subtype-error' : undefined}
           >
             <option value="">None</option>
             {subtypeOptions.map((value) => (
@@ -366,6 +396,11 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
               </option>
             ))}
           </select>
+          {selectErrors.subtype && (
+            <p id="new-account-subtype-error" data-testid="new-account-subtype-error" role="alert" style={fieldErrorStyle}>
+              {selectErrors.subtype}
+            </p>
+          )}
         </div>
       )}
 
@@ -373,7 +408,7 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
         <button type="submit" className="pt-btn-primary" data-testid="new-account-submit" disabled={!valid || mutation.isPending}>
           Create account
         </button>
-        <button type="button" className="pt-pill-btn" data-testid="new-account-cancel" onClick={onCancel}>
+        <button type="button" className="pt-btn-secondary" data-testid="new-account-cancel" onClick={onCancel}>
           Cancel
         </button>
       </span>

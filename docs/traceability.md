@@ -11,10 +11,10 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-01 | F-01 | 1 | AC-01.x / TEST-01.x · A, E |
 | FR-02 | F-01 | 1 | AC-01.x / TEST-01.x · A, E |
 | FR-03 | F-01 | 1 | AC-01.x / TEST-01.x · A |
-| FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6, 17.5 · A |
+| FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6, 17.5 · A |
 | FR-05 | F-02 | 1 | AC-02.x / TEST-02.x · A |
 | FR-06 | F-02 | 1 | AC-02.x / TEST-02.x · A, E |
-| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, planned) · U, A, E |
+| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, tested on `sprint-3-staging`, PR #88, §5) · U, A, E |
 | FR-08 | F-03, F-08 | 1 | AC-03.x / TEST-03.x · U, A, E (accounts and balances API); AC-08.x / TEST-08.x · U, A, E (income/expense totals) |
 | FR-09 | F-09 | 2 | AC-09.1–09.10 / TEST-09.1–09.10 (F-09 1.0) · U, A, E |
 | FR-10 | F-04 | 1 | AC-04.x / TEST-04.x · U, A |
@@ -25,38 +25,38 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-15 | F-11 | 2 | AC-11.1–11.8 / TEST-11.1–11.8 (F-11 1.0) · U, A, E |
 | FR-16 | F-13 | 2 | AC-13.1–13.10 / TEST-13.1–13.10 (F-13 1.1) · U, A, E |
 | FR-17 | F-07 | 1 | AC-07.x / TEST-07.x · A, E |
-| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, planned) · U, A, E |
-| FR-19 | F-15 | 3 | AC-15.1–15.5, 15.9 / TEST-15.1–15.5, 15.9 (F-15 1.0, tested) · A, E |
-| FR-20 | F-15 | 3 | AC-15.6–15.9 / TEST-15.6–15.9 (F-15 1.0, tested) · A, E |
+| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, tested on `sprint-3-staging`, PR #86, §5) · U, A, E |
+| FR-19 | F-15 | 3 | AC-15.1–15.5, 15.9 / TEST-15.1–15.5, 15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
+| FR-20 | F-15 | 3 | AC-15.6–15.9 / TEST-15.6–15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | FR-21 | F-10 | 2 | AC-10.8, 10.9 / TEST-10.8, 10.9 (F-10 1.0) · A, E |
 | FR-22 | F-08 | 1 | AC-08.x / TEST-08.x · U, A, E |
-| FR-23 | F-16 | 3 | AC-16.1–16.3, 16.5–16.8 / TEST-16.1–16.3, 16.5–16.8 (F-16 1.0, planned) · U, A, E |
-| FR-24 | F-16 | 3 | AC-16.4–16.8 / TEST-16.4–16.8 (F-16 1.0, planned) · U, A, E |
+| FR-23 | F-16 | 3 | AC-16.1–16.3, 16.5–16.8 / TEST-16.1–16.3, 16.5–16.8 (F-16 1.0, tested on `sprint-3-staging`, PR #87, §5) · U, A, E |
+| FR-24 | F-16 | 3 | AC-16.4–16.8 / TEST-16.4–16.8 (F-16 1.0, tested on `sprint-3-staging`, PR #87, §5) · U, A, E |
 | FR-25 | F-07 | 1 | AC-07.3 / TEST-07.3 · A; detail screen checked end to end |
-| BR-01 | F-01 (all routes), F-03, F-07, F-08; F-09 to F-13; F-14 to F-16 | 1, 2, 3 | AC-01.x, 03.x, 07.x, 08.x · A (cross-user access); AC-01.9 verified by TEST-07.4 (f-01 v1.1); Sprint 2: AC-09.3 (names unique per user), 09.8, 10.6, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 · A |
-| BR-02 | F-01 (all routes), F-02, F-03, F-07, F-08; F-09 to F-13; F-14 to F-17 | 1, 2, 3 | AC-01.x, 02.x, 03.x, 07.x, 08.x · A (admin denied financial data); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 (Administrator 403), AC-17.1, 17.2 (new user has no financial records created by the Administrator) · A |
+| BR-01 | F-01 (all routes), F-03, F-07, F-08; F-09 to F-13; F-14 to F-16 | 1, 2, 3 | AC-01.x, 03.x, 07.x, 08.x · A (cross-user access); AC-01.9 verified by TEST-07.4 (f-01 v1.1); Sprint 2: AC-09.3 (names unique per user), 09.8, 10.6, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6 · A |
+| BR-02 | F-01 (all routes), F-02, F-03, F-07, F-08; F-09 to F-13; F-14 to F-17 | 1, 2, 3 | AC-01.x, 02.x, 03.x, 07.x, 08.x · A (admin denied financial data); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6 (Administrator 403), AC-17.1, 17.2 (new user has no financial records created by the Administrator) · A |
 | BR-03 | F-02 | 1 | AC-02.x · A |
 | BR-04 | F-04, F-05, F-06; F-12, F-13 | 1, 2 | AC-04.x, 05.x, 06.x · U, A; Sprint 2: AC-12.2 (corrected opening amount), AC-13.3 (edited amounts) · A; F-10 and F-11 reuse the F-05/F-06 amount checks |
 | BR-05 | F-05, F-06; F-11, F-13 | 1, 2 | AC-05.x, 06.x · U, A; Sprint 2: AC-11.3 (mixed transfer and expense lines), AC-13.3 (edit re-checks the sum) · U, A |
 | BR-06 | F-05, F-06 (subset); F-10, F-11 (rest) | 1, 2 | AC-05.x (incl. AC-05.6, AC-05.13), 06.x · U, A; Sprint 2 rows: AC-10.1–10.3, 10.6 (F-10), AC-11.1, 11.2, 11.5 (F-11), AC-13.3 (edit re-checks targets) · U, A |
 | BR-07 | F-03, F-05, F-06; F-10 to F-13 | 1, 2 | AC-03.x, 05.x, 06.x · U, A; Sprint 2: AC-10.1–10.4, 10.7, 11.1–11.3, 12.1, 12.3, 13.1, 13.2, 13.5 · U, A |
-| BR-08 | F-08; F-10 to F-13; F-16 | 1, 2, 3 | AC-08.x · U, A; Sprint 2: AC-10.5, 11.4 (loans and transfers excluded), AC-12.1 (opening corrections excluded), AC-13.1, 13.5 (edits and voids reflected) · U, A; Sprint 3 (planned): AC-16.1, 16.2, 16.4, 16.7 (category and monthly reports use the F-08 rules) · U, A |
+| BR-08 | F-08; F-10 to F-13; F-16 | 1, 2, 3 | AC-08.x · U, A; Sprint 2: AC-10.5, 11.4 (loans and transfers excluded), AC-12.1 (opening corrections excluded), AC-13.1, 13.5 (edits and voids reflected) · U, A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-16.1, 16.2, 16.4, 16.7 (category and monthly reports use the F-08 rules) · U, A |
 | BR-09 | F-05, F-08 | 1 | AC-05.x, 08.x · A, E |
 | BR-10 | F-04, F-05, F-06; F-11 to F-13 | 1, 2 | AC-04.6, AC-05.8, AC-06.6 (future date) · U, A; v2.0 (Lab 7): AC-05.14 · U, A, AC-05.15 · E, AC-06.12 · A (90-day Payment/Receipt limit); Sprint 2: AC-11.7 (transfers), AC-12.2 (opening corrections: no 90-day limit), AC-13.3, 13.4 (edits: changed date checked, unchanged date kept) · U, A |
 | BR-11 | F-04, F-12 | 1, 2 | AC-04.x · A; AC-12.1, 12.3, 12.4 (F-12) · A |
-| BR-12 | F-13; F-14, F-15, F-16 | 2, 3 | AC-13.5, 13.6 / TEST-13.5, 13.6, 13.10 (F-13 1.1) · A, E; until F-13 merges, F-07 history lists non-voided transactions only (f-07 1.2); Sprint 3 (planned): AC-14.6 (filtered history keeps voided rows), AC-15.4 (voided favorites), AC-16.2 (reports exclude voided) · A |
+| BR-12 | F-13; F-14, F-15, F-16 | 2, 3 | AC-13.5, 13.6 / TEST-13.5, 13.6, 13.10 (F-13 1.1) · A, E; until F-13 merges, F-07 history lists non-voided transactions only (f-07 1.2); Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.6 (filtered history keeps voided rows), AC-15.4 (voided favorites), AC-16.2 (reports exclude voided) · A |
 | BR-13 | F-02 | 1 | AC-02.x · A |
 | BR-14 | F-04, F-05, F-06 (archived rule), F-09 (lifecycle), F-10 to F-13 | 1, 2 | AC-04.10 · A, E; AC-05.12 / TEST-05.12 · A (archived source); AC-05.13 · U, A (archived target, BR-06); AC-06.10 / TEST-06.10 · A (archived receiving account); Sprint 2: AC-09.2 (subtype valid for type), AC-09.3 (unique names), AC-09.5 (type and subtype fixed), AC-09.6, 09.7 (archive and unarchive), AC-10.6, 11.5 (archived loan or Cash target), AC-12.5 (archived account's opening balance), AC-13.3, 13.4 (edits: newly chosen archived account rejected, archived account kept in the same role) · U, A |
-| BR-15 | F-15 | 3 | AC-15.6–15.8 / TEST-15.6–15.8 (F-15 1.0, tested) · A, E |
+| BR-15 | F-15 | 3 | AC-15.6–15.8 / TEST-15.6–15.8 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | BR-16 | F-05, F-06; F-10, F-13 | 1, 2 | AC-05.10, AC-06.4 / TEST-05.10, TEST-06.4 · A; Sprint 2: AC-10.6 (Loan Given source rejected), AC-13.3 (edit re-checks the source type) · U, A |
 | NFR-01 | F-01 | 1 | AC-01.x · A |
-| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A |
-| NFR-03 | F-03 | 1, re-run in 2 | AC-03.x · U, A invariant test; re-run with transfers, loans, edits and voids: AC-11.4, AC-10.5, AC-13.9 · U, A |
-| NFR-04 | F-01 | 1 | AC-01.x · A |
+| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A; F-18: anonymous and expired-session 401 → `/login` on every screen in `tests/e2e/usability.spec.ts` (§5 F-18) · E |
+| NFR-03 | F-03; F-18 | 1, re-run in 2, 3 | AC-03.x · U, A invariant test; re-run with transfers, loans, edits and voids: AC-11.4, AC-10.5, AC-13.9 · U, A; F-18: invariant over the 10,000-transaction performance ledger (`npm run perf:invariant`), difference 0 satang on `3748af1` ([evidence](sprints/sprint-3/evidence/f-18/nfr-07-timing.md)); re-run on the release commit in AC-18.6 |
+| NFR-04 | F-01; F-18 | 1, re-run in 3 | AC-01.x · A; F-18: forced service failure on the six Sprint 3 routes returns the safe 500 body (AC-18.5 / TEST-18.5, `tests/api/hardening.api.test.ts`, §5 F-18) · A |
 | NFR-05 | F-19 (local run verified in Sprint 1; Docker in Lab 5 #23) | 1 local, Lab 5 Docker | README run-through; clean-clone container run (§3, Lab 5 #23) |
 | NFR-06 | F-19 (local restart check in Sprint 1; redeploy in Lab 5) | 1 local, Lab 5 | Restart check; Lab 5 evidence |
-| NFR-07 | F-18 | 3 | AC-18.1 / TEST-18.1 (F-18 1.0, planned): timing script `scripts/perf/nfr-07.mjs` over a 10,000-transaction ledger, plus a deployed spot check |
-| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (planned): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2) · E, M |
+| NFR-07 | F-18 | 3 | AC-18.1 / TEST-18.1 (F-18 1.0): `npm run perf:nfr07` over the 10,000-transaction ledger; every p95 ≤ 64.6 ms on `3748af1` ([timing table](sprints/sprint-3/evidence/f-18/nfr-07-timing.md), §5 F-18); re-run on the release candidate and deployed spot check at `v1.0.0` |
+| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2; results and defects S3-01 to S3-04 in §5 F-18) · E, A |
 | NFR-09 | F-19 | 1 local, Lab 5 CI | Coverage gate in CI (`unit-api-tests` job); CI runs |
 | NFR-10 | F-01 | 1 | AC-01.6, AC-01.12, AC-01.13 / TEST-01.6, TEST-01.12, TEST-01.13 · A |
 
@@ -335,6 +335,65 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 ## 5. Sprint 3 verification results
 
+### F-16 Category summary and monthly report (contract 1.0, Issue #76)
+
+**Tested version:** branch `feature/F-16-category-monthly-report` from `sprint-3-staging` (`aa5230a`). Failing-test commit `dc7affc`; implementation commit `a9fc31e`; mobile-header fix `3c1fa90`. `npm run verify` on `3c1fa90`: lint and both type-checks clean, 240 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.75% (`summary.engine.ts` 100%, `summary.service.ts` 100%), build succeeded, 44 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+
+**Failing-first.** At `dc7affc`, on the pre-change code:
+- All seven API tests in `tests/api/reports.api.test.ts` failed: the two routes did not exist, so each request returned 404 instead of 200.
+- The three unit tests in `tests/unit/reports.test.ts` failed against stubs for `computeShares`, `computeExpenseByAccount` and `currentYear`.
+- `TEST-01.7` in `tests/api/auth.api.test.ts` failed, because the two routes were not declared.
+- All three `TEST-16.8` E2E tests in `tests/e2e/reports.spec.ts` failed, because there was no Reports screen.
+
+**Test corrections after RED.** Neither correction weakens an assertion:
+- The F-08 helper in `reports.api.test.ts` compares `income`, `expense` and `net` only, because F-08 also returns `from` and `to`.
+- `TEST-16.8` expects the Dashboard after saving a new Payment, as f-05 §1 step 6 specifies, not the detail page.
+
+**Existing tests.** The F-08 tests (`tests/api/summary.api.test.ts`, `tests/unit/summary.engine.test.ts`) did not change and pass. The F-08 query now uses the shared counted-lines fragment instead of a copy. `TEST-01.7` lists both new routes.
+
+**Regression found and fixed.** On `a9fc31e`, the seventh nav link ("Reports") made the header wrap onto an extra line at 360 px. That pushed the Dashboard's third section out of view, and the existing `TEST-03.6` in `tests/e2e/dashboard.spec.ts` failed. Fixed in `3c1fa90`: nav links use narrower side padding below 640 px. `TEST-03.6` is unchanged and passes.
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-16.1 | TEST-16.1 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.2 | TEST-16.2 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.3 | TEST-16.3 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.4 | TEST-16.4 | A | `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.5 | TEST-16.5 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.6 | TEST-16.6; NFR-02 route list in TEST-01.7 | A | `tests/api/reports.api.test.ts`, `tests/api/auth.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.7 | TEST-16.7 | U, A | `tests/unit/reports.test.ts`, `tests/api/reports.api.test.ts` | PASS; failing-first `dc7affc` |
+| AC-16.8 | TEST-16.8 | E | `tests/e2e/reports.spec.ts` | PASS locally; failing-first `dc7affc` |
+
+**Status:** **tested** (9 Dec 2026). PR #87 merged into `sprint-3-staging` as `4f00076`, with CI passing on the PR head `d269c3c`.
+
+### F-14 Search and filter history (contract 1.0, Issue #74)
+
+**Tested version:** branch `feature/F-14-search-filter` from `sprint-3-staging` (`b26051c`). Failing-test commit `f989915`; implementation commit `0e26df9`; review-defect failing-test commit `7792656` and fix commit `04e76b8`. `npm run verify` on `04e76b8`: lint and both type-checks clean, 230 unit and API tests passed, 0 failed, 0 skipped (27 files), service-layer line coverage 98.63%, build succeeded, 41 E2E tests passed, 0 failed, 0 skipped. (On `0e26df9`, before the review: 227 unit and API, 38 E2E, 0 failed, 0 skipped.) CI runs on the PR.
+
+**Failing-first.** At `f989915`, on the pre-change code, all eight API tests in `tests/api/search-filter.api.test.ts` failed: `TEST-14.1` to `14.6` received 400 instead of 200 (the strict F-15 schema rejected the new parameters as unknown), `TEST-14.7` received `Unknown field: from` instead of a validation of `from`, and `TEST-14.8` received 400 instead of 404. In `tests/unit/search-filter.test.ts`, `TEST-14.4` U failed on `escapeLikePattern` (a stub returning its input) and the schema case accepting every filter failed; the thirteen `TEST-14.7` U parameter cases already passed, because the strict schema rejected those parameters as unknown. All three `TEST-14.9` E2E tests in `tests/e2e/search-filter.spec.ts` failed (no filter panel).
+
+**Existing tests changed.** None changed. The F-07 index test in `tests/api/transaction-history.api.test.ts` gains, in `0e26df9`, an `EXPLAIN` of a filtered page built by `buildHistoryWhere` (date range, account, text and amount range) that still starts from `transactions_user_id_txn_date_created_at_idx` (f-14 §5). A category filter that matches only a few lines is planned from `allocation_lines` instead, which is cheaper; F-18 times both against NFR-07. The NFR-02 route list is unchanged (no new route).
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-14.1 | TEST-14.1 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.2 | TEST-14.2 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.3 | TEST-14.3 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.4 | TEST-14.4 | U, A | `tests/unit/search-filter.test.ts`, `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.5 | TEST-14.5 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.6 | TEST-14.6 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.7 | TEST-14.7 | U, A | `tests/unit/search-filter.test.ts`, `tests/api/search-filter.api.test.ts` | PASS; API failing-first `f989915` |
+| AC-14.8 | TEST-14.8 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.9 | TEST-14.9 | U, E | `tests/unit/history-filters.test.ts`, `tests/e2e/search-filter.spec.ts` | PASS locally; failing-first `f989915`, review defects `7792656` |
+
+**Review defects (PR #86, changes requested by the reviewer).** Fixed failing-first: RED `7792656`, GREEN `04e76b8`. At `7792656`, the three unit tests in `tests/unit/history-filters.test.ts` and three new `TEST-14.9` E2E tests failed on assertions, and the three earlier `TEST-14.9` E2E tests still passed:
+- A URL amount of 17 or more digits made the chip formatter throw (`formatSatang` needs a safe integer), which blanked the page. Chips now format URL amounts with BigInt, and the inline error says the amount is above the maximum.
+- A 404 dropped both `accountId` and `categoryId`. Only the filter account whose id is not in the User's accounts is now cleared (f-14 §2.2 "clears that filter"). The E2E test stopped at this URL check at `7792656`, so its reload step, which checks that the notice does not return, ran only from `04e76b8`.
+- `favorite=false` had no chip, so the page did not count it as filtered.
+- An error loading the accounts left the filter selects silently empty. A banner with Retry now shows.
+
+**Status:** **tested** (9 Dec 2026). PR #86 merged into `sprint-3-staging` as `aa5230a`, with CI passing on the PR head `d79481c`.
+
 ### F-15 Favorites and duplicate (contract 1.0, Issue #73)
 
 **Tested version:** branch `feature/F-15-favorites-duplicate` from `sprint-3-staging` (`e007832`). Failing-test commit `1764d74`; backend implementation commit `84d41bd`; frontend implementation commit `fee71b1`. `npm run verify` on `fee71b1`: lint and both type-checks clean, 204 unit and API tests passed, 0 failed, 0 skipped (24 files), service-layer line coverage 98.54%, build succeeded, 35 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
@@ -355,4 +414,99 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 | AC-15.8 | TEST-15.8 | E | `tests/e2e/favorites-duplicate.spec.ts` | PASS locally |
 | AC-15.9 | TEST-15.9 | E | `tests/e2e/favorites-duplicate.spec.ts` | PASS locally |
 
-**Status:** **tested** (updated 27 Nov 2026). F-15 merged into `sprint-3-staging` by PR #81 (`49018bc`). CI run [45937132716](https://github.com/yakginmomo/pangtao/actions/runs/45937132716) on the PR head `899b995`, whose tree equals `49018bc`: lint, type-check and build passed, 204 unit and API tests and 35 E2E tests passed, 0 failed, 0 skipped, Docker image built. Not yet released: it becomes **accepted** after the `v0.3.0` release to `main` and its post-deploy checks (Issue #79). Earlier status text is in git history.
+**Status:** **accepted** (updated 27 Nov 2026, Issue #79). F-15 merged into `sprint-3-staging` by PR #81 (`49018bc`) and released to `main` in PR #84 (`b023708`, tag `v0.3.0`), deployed as `pangtao-00012-29s`. The deploy run [45948980771](https://github.com/yakginmomo/pangtao/actions/runs/45948980771) on `b023708` passed: 204 unit and API tests and 35 E2E tests, 0 failed, 0 skipped. **Accepted** on 27 Nov 2026: post-deploy checks PD3-1 to PD3-11 (Sprint 3 journey steps 2, 5 and 6 and persistence) passed on `pangtao-00012-29s` (re-run and deviations in the [release record](sprints/sprint-3/release-v0.3.0.md) §2.2–§2.3). Earlier status text is in git history.
+
+### F-17 Administrator creates a user (contract 1.0, Issue #75)
+
+**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`; preflight review fixes RED `95d464c`, GREEN `1e8991e`; merge of `sprint-3-staging` (`4f00076`, with F-16) as `2926e7c`. `npm run verify` on `2926e7c`: lint and both type-checks clean, 260 unit and API tests passed, 0 failed, 0 skipped (31 files), service-layer line coverage 98.54%, build succeeded, 48 E2E tests passed, 0 failed, 0 skipped. CI runs on PR #88.
+
+**Failing-first.** At `447a2d2`, on the pre-change code:
+- All six API tests in `tests/api/admin-create-user.api.test.ts` failed: `POST /admin/users` did not exist, so each request returned 404 instead of 201, 400 or 403.
+- Ten of the twelve unit tests in `tests/unit/admin-create-user.test.ts` failed against stubs for `CreateUserSchema` (accepts any body unchanged) and `mapDuplicateEmail` (returns every error unchanged). The missing-email case and the boundary case passed against the stub.
+- `TEST-01.7` in `tests/api/auth.api.test.ts` failed, because the route was not declared.
+- All four E2E tests in `tests/e2e/admin-create-user.spec.ts` failed, because there was no Create user button.
+
+**Preflight review fixes.** At `95d464c`, `TEST-17.7` failed: the dialog accepted `erin@example.c`, which the server's email check rejects, so no inline error appeared. Fixed in `1e8991e`, where the dialog uses the same email pattern as the server. The same commit adds the two API tests described below and drops an unrelated re-indent of the Dashboard's opening-balance block.
+
+**Race guard and order of checks.** The two parallel requests in `TEST-17.3` do not reliably reach the unique index at the same moment: with the P2002 mapping removed, the test still passed in three runs. Two extra API tests in `tests/api/admin-create-user.api.test.ts` prove the guard directly: "a unique-index violation on the insert … is 409 EMAIL_EXISTS, never a 500" (returns 500 with the mapping removed) and "an existing email is refused by the check, before any insert is attempted" (sees an insert with the check removed). The unit test "a unique violation on users.email maps to 409 EMAIL_EXISTS" covers the mapping itself.
+
+**Existing tests.** The F-02 tests (`tests/api/admin.api.test.ts`, `tests/e2e/admin-users.spec.ts`) did not change and pass. The Users screen now loads its list through TanStack Query (`adminUsersQueryKey`), which create and enable/disable both invalidate; enable/disable now also returns to `/login` on a 401. The Dashboard shows a "no accounts" card linking to Accounts for any User with no accounts (f-17 §1 step 4). `TEST-01.7` lists the new route.
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-17.1 | TEST-17.1 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.2 | TEST-17.2 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.3 | TEST-17.3 | U, A | `tests/unit/admin-create-user.test.ts`, `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.4 | TEST-17.4 | U, A | `tests/unit/admin-create-user.test.ts`, `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.5 | TEST-17.5; NFR-02 route list in TEST-01.7 | A | `tests/api/admin-create-user.api.test.ts`, `tests/api/auth.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.6 | TEST-17.6 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.7 | TEST-17.7 | E | `tests/e2e/admin-create-user.spec.ts` | PASS locally; failing-first `447a2d2`, `95d464c` |
+
+**Status:** **tested** (9 Dec 2026). PR #88 merged into `sprint-3-staging` as `9843f41`, with CI passing on the PR head `8b05388`.
+
+### F-18 Product hardening (contract 1.0, Issue #77)
+
+**Tested version:** branch `feature/F-18-hardening` from `sprint-3-staging` (`9843f41`, F-14 to F-17 merged).
+- **Commits:** tooling `3748af1`; failing tests `dd1fb4e` (RED); fixes `fea7b24` (GREEN); more passing tests, `5e36452` (Login 500), `d8d3d5e` (detail not-found) and `1cc7bf1` (PR #89 review: dialog box check, aborted read and write, Edit save 500, every field check); review nits `1c7cefe`.
+- **`npm run verify` on `1c7cefe`:** lint and both type-checks clean; 266 unit and API tests passed, 0 failed, 0 skipped (32 files); service-layer line coverage 98.53%; build succeeded; 76 E2E tests passed, 0 failed, 0 skipped. Earlier runs on this branch also passed: 70 E2E on `fea7b24`, 72 on `d8d3d5e`.
+- Checked by Supichaya on 9 Dec 2026.
+
+**NFR-07 (AC-18.1).** On `3748af1`, `npm run perf:nfr07` measured the production image against the 10,000-transaction performance ledger. Every p95 was at most 64.6 ms against the 500 ms target. The full table, the machine and the method are in [nfr-07-timing.md](sprints/sprint-3/evidence/f-18/nfr-07-timing.md). No endpoint missed the target, so no index was added: no migration and no System-Level SDS §2 change. Remaining for AC-18.1: the run on the `v1.0.0` release candidate, and the deployed spot check on the `v1.0.0` revision.
+
+**NFR-08 checklist (f-18 §2.2).** Every cell is checked by an automated E2E test in `tests/e2e/usability.spec.ts` at 360 × 740, unless another file is named. No cell needed a manual check. Key to the test names:
+- **S:** the per-screen sweep, "`<screen>`: loading, error banner with Retry, 360 px and 401 → /login".
+- **Em:** "a user with no data sees the empty state…".
+- **D:** "Login and Not permitted, and every dialog, fit 360 px". A `position: fixed` dialog never adds to the page's `scrollWidth`, so each modal (opening balance, remove opening balance, void, Create user, disable user) is also checked directly: its box must lie inside 0–360 px and its content must not scroll sideways. The inline forms and panels are covered by the page check.
+- **F:** "Login, transaction, account, filter and Create user forms…". For the transaction form it checks the total, the line amount and a future date, and that no POST is sent.
+- **F2:** "opening-balance date, Reports range and year, and Create user name and password show a message before any request". It asserts that no write request is sent.
+- **S3-NN:** the defect tests below.
+
+| Screen | Loading | Empty | Error + Retry | Field validation | 360 px | 401 → /login |
+|---|---|---|---|---|---|---|
+| Login | — | — | E: banner on a wrong password (`auth.spec.ts`); a 500 keeps the input and Submit retries (TEST-18.5): PASS | E (F): PASS | E (D): PASS | — |
+| Dashboard | E (S): PASS | E (Em, F-17 no-accounts card): PASS | E (S): PASS | E (S3-01: amount, date; F2: date): PASS after fix | E (S, Em, D: opening and remove dialogs): PASS | E (S): PASS |
+| Accounts | E (S): PASS | E (Em: "No accounts of this type." with New account): PASS | E (S): PASS | E (F: name; S3-02: name, type, subtype): PASS after fix | E (S, Em, D: archive dialog, new-account form): PASS | E (S): PASS |
+| Transactions (with filters) | E (S): PASS | E (Em: no rows; `search-filter.spec.ts`: no matches): PASS | E (S): PASS | E (F: filters): PASS | E (S, Em, D: open filter panel): PASS | E (S): PASS |
+| Transaction detail | E (S): PASS | — (not-found message: "Transaction detail for an id that does not exist…"): PASS | E (S): PASS | — | E (S, D: void dialog): PASS | E (S): PASS |
+| New / Edit / Duplicate | E (S, three screens): PASS | E (Em: New with no accounts): PASS | E (S; TEST-18.5: New save 500 and aborted save, Edit save 500): PASS | E (F: total, line amount, date): PASS | E (S, Em): PASS | E (S; submit with an expired session in TEST-18.5): PASS |
+| Favorites | E (S): PASS | E (Em): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
+| Summary | E (S): PASS | E (Em: the 0.00 ฿ zero state, f-08 §2.2): PASS | E (S): PASS | E (S3-03: range): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Reports | E (S): PASS | E (Em: both sections): PASS | E (S: both sections): PASS | E (F2: range, year; S3-04): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Loans | E (S): PASS | E (Em: link to Accounts): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
+| Users (+ Create user) | E (S): PASS | — | E (S): PASS | E (F: email; F2: name, password): PASS | E (S, D: create and disable dialogs): PASS | E (S: through a write, since the guard keeps the Administrator on Users): PASS |
+| Not permitted | — | — | — | — | E (D): PASS | — |
+
+**Failure handling (AC-18.5).**
+- **E:** in `tests/e2e/usability.spec.ts`:
+  - a Payment whose save answers 500 keeps all seven fields and saves exactly once on retry;
+  - a Payment whose save is aborted (network failure) keeps the fields, saves nothing, and saves once on retry;
+  - an Edit whose save (PATCH) answers 500 keeps the change, alters nothing, and saves once on retry;
+  - a read whose request is aborted (the history list) shows the error banner, and Retry recovers;
+  - a double click on Save sends one POST;
+  - an expired session on submit redirects to `/login` and saves nothing;
+  - a Login that answers 500 keeps the input.
+- **A:** `tests/api/hardening.api.test.ts` forces an unexpected service error on each of the six Sprint 3 routes: GET `/transactions` with filters, GET `/transactions?favorite=true`, PATCH `/transactions/:id/favorite`, GET `/summary/categories`, GET `/summary/monthly` and POST `/admin/users`. Each returns the generic 500 `INTERNAL_ERROR` body with `X-Request-Id`, and no SQL, table name, path or stack.
+
+**Defects found and fixed.** Failing-first: at `dd1fb4e`, each test below failed on its assertion. Each passes at `fea7b24`.
+
+| ID | Severity | Where | Failure | Test | RED | GREEN |
+|---|---|---|---|---|---|---|
+| S3-01 | Minor | Opening-balance dialog (Dashboard) | A server `VALIDATION_ERROR` showed as a generic banner, not on the field it names; Date was never marked invalid | "S3-01: opening balance dialog…" | `dd1fb4e` | `fea7b24` |
+| S3-02 | Minor | Accounts: New account and rename | Every server validation error showed "Request validation failed" under Name, whatever field it named | "S3-02: New account and rename…" | `dd1fb4e` | `fea7b24` |
+| S3-03 | Minor | Summary range | A server `VALIDATION_ERROR` on `from` or `to` showed as a banner with Retry, which cannot fix it, not on the range | "S3-03: Summary range…" | `dd1fb4e` | `fea7b24` |
+| S3-04 | Minor | Reports range and year | The same as S3-03, for `from`, `to` and `year` | "S3-04: Reports range and year…" | `dd1fb4e` | `fea7b24` |
+
+All four are minor: the client checks the same rules first, so a user only meets them if the client and server rules drift apart. The fix adds a shared `validationIssues()` in `web/src/api/http.ts`, and no API response changes.
+
+**NFR-03 and NFR-02.** The invariant over the performance ledger holds, with a difference of 0 satang and SQL balances equal to the engine on all 11 accounts ([evidence](sprints/sprint-3/evidence/f-18/nfr-07-timing.md)). The NFR-02 route-list test, TEST-01.7, passes with every Sprint 3 route.
+
+| AC | TEST | Level | Test file or script | Result |
+|---|---|---|---|---|
+| AC-18.1 | TEST-18.1 | Measurement | `scripts/perf/nfr-07.mjs` (`npm run perf:nfr07`) | PASS on `3748af1` (p95 ≤ 64.6 ms); release-candidate run and deployed spot check at `v1.0.0` |
+| AC-18.2 | TEST-18.2 | E | `tests/e2e/usability.spec.ts` | PASS (checklist above) |
+| AC-18.3 | TEST-18.3 | E | `tests/e2e/usability.spec.ts` | PASS; failing-first `dd1fb4e` (S3-01 to S3-04) |
+| AC-18.4 | TEST-18.4 | E | `tests/e2e/usability.spec.ts` | PASS |
+| AC-18.5 | TEST-18.5 | E, A | `tests/e2e/usability.spec.ts`, `tests/api/hardening.api.test.ts` | PASS |
+| AC-18.6 | TEST-18.6 | U, A, E, M | `npm run verify`, CI on the release PR, `npm run perf:invariant`, Sprint 1 to 3 journeys | Not run yet: needs the `v1.0.0` release commit and its deployed revision. The parts that can run before release pass on this branch: `npm run verify` above, and the invariant on `3748af1`. |
+
+**Status:** **implemented** (9 Dec 2026): AC-18.2 to AC-18.5 pass, and AC-18.1 passes on the branch. F-18 becomes **tested** when it merges into `sprint-3-staging` with CI green. AC-18.6 and the release-candidate timing are done with the `v1.0.0` release.
