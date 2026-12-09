@@ -14,7 +14,7 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6, 17.5 · A |
 | FR-05 | F-02 | 1 | AC-02.x / TEST-02.x · A |
 | FR-06 | F-02 | 1 | AC-02.x / TEST-02.x · A, E |
-| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, planned) · U, A, E |
+| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, implemented on `feature/F-17-admin-create-user`, §5) · U, A, E |
 | FR-08 | F-03, F-08 | 1 | AC-03.x / TEST-03.x · U, A, E (accounts and balances API); AC-08.x / TEST-08.x · U, A, E (income/expense totals) |
 | FR-09 | F-09 | 2 | AC-09.1–09.10 / TEST-09.1–09.10 (F-09 1.0) · U, A, E |
 | FR-10 | F-04 | 1 | AC-04.x / TEST-04.x · U, A |
@@ -384,3 +384,29 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 | AC-15.9 | TEST-15.9 | E | `tests/e2e/favorites-duplicate.spec.ts` | PASS locally |
 
 **Status:** **accepted** (updated 27 Nov 2026, Issue #79). F-15 merged into `sprint-3-staging` by PR #81 (`49018bc`) and released to `main` in PR #84 (`b023708`, tag `v0.3.0`), deployed as `pangtao-00012-29s`. The deploy run [45948980771](https://github.com/yakginmomo/pangtao/actions/runs/45948980771) on `b023708` passed: 204 unit and API tests and 35 E2E tests, 0 failed, 0 skipped. **Accepted** on 27 Nov 2026: post-deploy checks PD3-1 to PD3-11 (Sprint 3 journey steps 2, 5 and 6 and persistence) passed on `pangtao-00012-29s` (re-run and deviations in the [release record](sprints/sprint-3/release-v0.3.0.md) §2.2–§2.3). Earlier status text is in git history.
+
+### F-17 Administrator creates a user (contract 1.0, Issue #75)
+
+**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`. `npm run verify` on `dd57d18`: lint and both type-checks clean, 248 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.41%, build succeeded, 45 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+
+**Failing-first.** At `447a2d2`, on the pre-change code:
+- All six API tests in `tests/api/admin-create-user.api.test.ts` failed: `POST /admin/users` did not exist, so each request returned 404 instead of 201, 400 or 403.
+- Ten of the twelve unit tests in `tests/unit/admin-create-user.test.ts` failed against stubs for `CreateUserSchema` (accepts any body unchanged) and `mapDuplicateEmail` (returns every error unchanged). The missing-email case and the boundary case passed against the stub.
+- `TEST-01.7` in `tests/api/auth.api.test.ts` failed, because the route was not declared.
+- All four E2E tests in `tests/e2e/admin-create-user.spec.ts` failed, because there was no Create user button.
+
+**Race guard.** The two parallel requests in `TEST-17.3` do not reliably reach the unique index at the same moment: with the P2002 mapping removed, the test still passed in three runs. The mapping is proven by the unit test "AC-17.3: a unique violation on users.email maps to 409 EMAIL_EXISTS", which fails without it.
+
+**Existing tests.** The F-02 tests (`tests/api/admin.api.test.ts`, `tests/e2e/admin-users.spec.ts`) did not change and pass. The Users screen now loads its list through TanStack Query (`adminUsersQueryKey`), which create and enable/disable both invalidate; enable/disable now also returns to `/login` on a 401. The Dashboard shows a "no accounts" card linking to Accounts for any User with no accounts (f-17 §1 step 4). `TEST-01.7` lists the new route.
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-17.1 | TEST-17.1 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.2 | TEST-17.2 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.3 | TEST-17.3 | U, A | `tests/unit/admin-create-user.test.ts`, `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.4 | TEST-17.4 | U, A | `tests/unit/admin-create-user.test.ts`, `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.5 | TEST-17.5; NFR-02 route list in TEST-01.7 | A | `tests/api/admin-create-user.api.test.ts`, `tests/api/auth.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.6 | TEST-17.6 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
+| AC-17.7 | TEST-17.7 | E | `tests/e2e/admin-create-user.spec.ts` | PASS locally; failing-first `447a2d2` |
+
+**Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.

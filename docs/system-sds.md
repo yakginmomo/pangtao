@@ -98,7 +98,7 @@ Income and expense summaries read only lines whose target account type is Income
 | Summary | /summary | User | Income, expense and net for a date range |
 | Accounts | /accounts | User | Create, rename, archive and unarchive accounts (F-09) |
 | Loans | /loans | User | Owed to me and I owe, with balances and totals, including card debt; Lend, Borrow and repayment shortcuts (F-10) |
-| Users | /admin/users | Administrator | List users; enable or disable |
+| Users | /admin/users | Administrator | List users; enable or disable; create a User with an initial password (F-17) |
 
 Sprint 2 adds the Accounts (F-09) and Loans (F-10) screens to the navigation; Sprint 3 adds Favorites (F-15) and Reports (F-16) screens in the same way.
 
@@ -142,6 +142,7 @@ Sprint 2 adds the Accounts (F-09) and Loans (F-10) screens to the navigation; Sp
 | GET /summary/income-expense?from&to | User | Income, expense, net |
 | GET /loans | User | Outstanding Loan Given and Loan Taken balances with totals, including card debt (F-10) |
 | GET /admin/users | Administrator | List users |
+| POST /admin/users | Administrator | Create a User (role `USER`, active) from exactly `{ email, displayName, password }`; email trimmed and lower-cased, password 12–128 characters and not the email, stored as a bcrypt hash; 409 `EMAIL_EXISTS` for an existing email (F-17) |
 | PATCH /admin/users/:id | Administrator | Enable or disable (isActive) |
 
 Feature contracts give full request, response and error shapes.
@@ -161,9 +162,10 @@ Feature contracts give full request, response and error shapes.
 | View income and expense summary | 401 | Allow | 403 | Own data only |
 | View outstanding loans | 401 | Allow | 403 | Own accounts only |
 | List users | 401 | 403 | Allow | All users, non-financial fields only |
+| Create a user | 401 | 403 | Allow | Role `USER` only; no session, account or transaction is created (F-17) |
 | Enable or disable user | 401 | 403 | Allow, but not self | Any other user |
 
-Account management (F-09), loans (F-10), transfers (F-11, through `POST /transactions`), opening-balance management (F-12) and edit and void (F-13) follow the User rows, and so will the later features (search, favorites, reports); administrator user creation follows the Administrator rows. Access is default-deny, and hiding a control in the UI is never treated as authorization.
+Account management (F-09), loans (F-10), transfers (F-11, through `POST /transactions`), opening-balance management (F-12) and edit and void (F-13) follow the User rows, and so will the later features (search, favorites, reports). Access is default-deny, and hiding a control in the UI is never treated as authorization.
 
 ## 6. Authentication and session design
 

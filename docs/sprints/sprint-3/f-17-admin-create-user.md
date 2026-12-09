@@ -1,6 +1,6 @@
 # F-17 Administrator Creates a User: Engineering Contract
 
-Requirements: FR-07; BR-02; NFR-01, NFR-02, NFR-04, NFR-08, NFR-10 · Depends on: F-02 · Issue: to open · Contract version: 1.0 (see [version history](README.md#8-contract-version-history)) · Suggested branch: `feature/F-17-admin-create-user`
+Requirements: FR-07; BR-02; NFR-01, NFR-02, NFR-04, NFR-08, NFR-10 · Depends on: F-02 · Issue: #75 · Contract version: 1.0 (see [version history](README.md#8-contract-version-history)) · Suggested branch: `feature/F-17-admin-create-user`
 
 Shared conventions and error codes are in [Sprint 1 README](../sprint-1/README.md) §2 and [Sprint 3 README](README.md) §2; the Sprint 3 Definition of Done is in [Sprint 3 README](README.md) §5.
 
