@@ -3,7 +3,7 @@
 This document has two parts:
 
 - **[UAT Lab 6](#uat-lab-6)**: the Sprint 1 UAT (UAT-01 to UAT-08) as run and signed by the UAT Team on 22 Nov 2026 against `64c98f4`. It is a record of that run and is kept unchanged.
-- **[Added UAT](#added-uat)**: the final-release UAT for `v1.0.0`. It re-runs UAT-01 to UAT-08 with the amendments listed there, and adds UAT-09 to UAT-14 for the Sprint 2 and Sprint 3 features (F-09 to F-17).
+- **[Added UAT](#added-uat)**: the final-release UAT for `v1.0.0`. Testers start with §A0 "How to run this UAT". It re-runs UAT-01 to UAT-08 with the amendments listed there, and adds UAT-09 to UAT-14 for the Sprint 2 and Sprint 3 features (F-09 to F-17).
 
 # UAT Lab 6
 
@@ -405,6 +405,58 @@ Every finding received from the UAT Team gets one row, including findings later 
 # Added UAT
 
 Final-release UAT (CPE 334 Final Delivery, Part D: "reuse the independent UAT cases from Lab 6 where relevant, then re-test affected journeys after fixes and changes"). The UAT Lab 6 run accepted Sprint 1 only; Sprints 2 and 3 (F-09 to F-17) have had no independent acceptance until this run. Section numbers in this part start with **A** so they do not clash with the Lab 6 sections above; "§4.2" means the Lab 6 section, "§A4" this part.
+
+## A0. How to run this UAT (for the UAT Team)
+
+The whole session takes about **2 hours** for two testers: UAT-01 to UAT-08 about 1 hour, and UAT-09 to UAT-14 about 1 hour. The cases share one ledger, so run them in order in one sitting.
+
+### Before the session
+
+1. **Get the credentials** for ADMIN, USER-A and USER-B from the Product Team through the private course channel (Lab 6 §3). Never write a password in this document, an Issue or a screenshot name.
+2. **Wait for the go-ahead.** The Product Team resets the data (§A4) and sends you the reset time and the revision name. Do not start before that message: a ledger left over from another run makes every expected figure wrong.
+3. **Prepare two browsers** (for example Chrome and Edge), or one normal and one private window, on a desktop-width window of 1100 px or more. UAT-06 to UAT-08 and UAT-14 need two users logged in at once; UAT-01 step 9 and UAT-14 step 8 need a window with no session.
+4. **Prepare the forms.** Copy the §A7.2 execution table into your own notes, and create a folder for screenshots.
+5. **Open the documents side by side:** the Lab 6 cases (§6) with the §A5 amendment table for UAT-01 to UAT-08, then §A6 for UAT-09 to UAT-14.
+
+### During the session
+
+6. **Check the version first** (§A1): log in as USER-A and capture the top bar with **Reports** and **Favorites** as `EV-V1-00`. If either is missing, stop and tell the Product Team.
+7. **For each step,** do the action exactly as written, then compare what you see with the expected result. For UAT-01 to UAT-08, check the §A5 table first: if it lists the step, its text replaces the Lab 6 expected result.
+8. **Write down these values when you reach them.** Later cases need them:
+
+   | Value | Where you get it | Used in |
+   |---|---|---|
+   | **URL-A** | UAT-05 step 4, detail of the "UAT salary" receipt | UAT-05 |
+   | **URL-B** | UAT-06 step 5, USER-B's receipt | UAT-06, UAT-07 |
+   | Id of the voided "UAT card repayment" | UAT-10 step 7, from the detail page URL | UAT-10 step 9 |
+   | **URL-S** | UAT-11 step 2, History filtered by Savings | UAT-14 steps 2 and 3 |
+   | **ID-A** | UAT-11 step 10, the detail URL of "UAT dinner and groceries" (`/transactions/<ID-A>`) | UAT-14 step 4 |
+   | USER-C's initial password | You choose it in UAT-13 step 2 | UAT-13 step 5 only; do not record it |
+
+9. **Checking an API URL.** When a step says "open `<URL>/api/v1/...`", paste the full address into the address bar of the browser of the user named in the step (or the private window for "no session"). The browser shows the JSON response. Read the `code` inside `"error"` and record it with the HTTP status it means:
+
+   | `code` | HTTP status | Meaning |
+   |---|---|---|
+   | `UNAUTHENTICATED` | 401 | No session |
+   | `FORBIDDEN` | 403 | Wrong role |
+   | `NOT_FOUND` | 404 | Not found, or another user's record (the app does not say which) |
+   | `VALIDATION_ERROR` | 400 | Invalid input |
+
+   To see the status itself, open the browser's developer tools (F12) → **Network** before loading the URL. Check also that the response contains no amount, memo, account or user data that should be hidden.
+
+10. **When a step does not match:**
+    - Capture it (`EV-V1-NN-k`) and record the first failing step in §A7.2.
+    - Continue with the next steps if you can. If a later figure is off only because of that failure, note it in the actual result instead of failing the later case for the same cause (as in Lab 6 §4.2).
+    - If you cannot continue at all (the site is down, you cannot log in), mark the case **BLOCKED** with the reason and contact the Product Team.
+    - Do not retry a failed save several times: each retry may save another transaction and shift every later figure.
+    - Do not try the login rate limit (Lab 6 §2, AC-01.12).
+
+### After the session
+
+11. **Log out everywhere** and tell the Product Team the session is over, so they can run the reset.
+12. **Report each failure** as a GitHub Issue in `yakginmomo/pangtao` with the label `bug` and a title `UAT-NN step k: <what went wrong>`, using the Lab 6 §7.2 fields. If you cannot open an Issue, send it through the agreed course channel with an id `UATF-V1-k`.
+13. **Send the completed §A7.2 table and the screenshots** to the Product Team. They copy them into §A7 unchanged and link your record.
+14. **Record the decision** in §A7.3 yourself, after any retests: Accepted, Accepted with documented minor limitations, or Not Accepted. Only the UAT Team records it; it cannot be Accepted while a Critical or Major finding is open or a case is BLOCKED.
 
 ## A1. Release under test
 
