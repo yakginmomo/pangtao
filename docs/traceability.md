@@ -387,7 +387,7 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 ### F-17 Administrator creates a user (contract 1.0, Issue #75)
 
-**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`. `npm run verify` on `dd57d18`: lint and both type-checks clean, 248 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.41%, build succeeded, 45 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`; preflight review fixes RED `95d464c`, GREEN `1e8991e`. `npm run verify` on `1e8991e`: lint and both type-checks clean, 250 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.41%, build succeeded, 45 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
 
 **Failing-first.** At `447a2d2`, on the pre-change code:
 - All six API tests in `tests/api/admin-create-user.api.test.ts` failed: `POST /admin/users` did not exist, so each request returned 404 instead of 201, 400 or 403.
@@ -395,7 +395,9 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 - `TEST-01.7` in `tests/api/auth.api.test.ts` failed, because the route was not declared.
 - All four E2E tests in `tests/e2e/admin-create-user.spec.ts` failed, because there was no Create user button.
 
-**Race guard.** The two parallel requests in `TEST-17.3` do not reliably reach the unique index at the same moment: with the P2002 mapping removed, the test still passed in three runs. The mapping is proven by the unit test "AC-17.3: a unique violation on users.email maps to 409 EMAIL_EXISTS", which fails without it.
+**Preflight review fixes.** At `95d464c`, `TEST-17.7` failed: the dialog accepted `erin@example.c`, which the server's email check rejects, so no inline error appeared. Fixed in `1e8991e`, where the dialog uses the same email pattern as the server. The same commit adds the two API tests described below and drops an unrelated re-indent of the Dashboard's opening-balance block.
+
+**Race guard and order of checks.** The two parallel requests in `TEST-17.3` do not reliably reach the unique index at the same moment: with the P2002 mapping removed, the test still passed in three runs. Two extra API tests in `tests/api/admin-create-user.api.test.ts` prove the guard directly: "a unique-index violation on the insert … is 409 EMAIL_EXISTS, never a 500" (returns 500 with the mapping removed) and "an existing email is refused by the check, before any insert is attempted" (sees an insert with the check removed). The unit test "a unique violation on users.email maps to 409 EMAIL_EXISTS" covers the mapping itself.
 
 **Existing tests.** The F-02 tests (`tests/api/admin.api.test.ts`, `tests/e2e/admin-users.spec.ts`) did not change and pass. The Users screen now loads its list through TanStack Query (`adminUsersQueryKey`), which create and enable/disable both invalidate; enable/disable now also returns to `/login` on a 401. The Dashboard shows a "no accounts" card linking to Accounts for any User with no accounts (f-17 §1 step 4). `TEST-01.7` lists the new route.
 
@@ -407,6 +409,6 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 | AC-17.4 | TEST-17.4 | U, A | `tests/unit/admin-create-user.test.ts`, `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
 | AC-17.5 | TEST-17.5; NFR-02 route list in TEST-01.7 | A | `tests/api/admin-create-user.api.test.ts`, `tests/api/auth.api.test.ts` | PASS; failing-first `447a2d2` |
 | AC-17.6 | TEST-17.6 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
-| AC-17.7 | TEST-17.7 | E | `tests/e2e/admin-create-user.spec.ts` | PASS locally; failing-first `447a2d2` |
+| AC-17.7 | TEST-17.7 | E | `tests/e2e/admin-create-user.spec.ts` | PASS locally; failing-first `447a2d2`, `95d464c` |
 
 **Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
