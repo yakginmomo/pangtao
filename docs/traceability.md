@@ -14,7 +14,7 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6, 17.5 · A |
 | FR-05 | F-02 | 1 | AC-02.x / TEST-02.x · A |
 | FR-06 | F-02 | 1 | AC-02.x / TEST-02.x · A, E |
-| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, implemented on `feature/F-17-admin-create-user`, §5) · U, A, E |
+| FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, tested on `sprint-3-staging`, PR #88, §5) · U, A, E |
 | FR-08 | F-03, F-08 | 1 | AC-03.x / TEST-03.x · U, A, E (accounts and balances API); AC-08.x / TEST-08.x · U, A, E (income/expense totals) |
 | FR-09 | F-09 | 2 | AC-09.1–09.10 / TEST-09.1–09.10 (F-09 1.0) · U, A, E |
 | FR-10 | F-04 | 1 | AC-04.x / TEST-04.x · U, A |
@@ -50,13 +50,13 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | BR-15 | F-15 | 3 | AC-15.6–15.8 / TEST-15.6–15.8 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | BR-16 | F-05, F-06; F-10, F-13 | 1, 2 | AC-05.10, AC-06.4 / TEST-05.10, TEST-06.4 · A; Sprint 2: AC-10.6 (Loan Given source rejected), AC-13.3 (edit re-checks the source type) · U, A |
 | NFR-01 | F-01 | 1 | AC-01.x · A |
-| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A |
-| NFR-03 | F-03 | 1, re-run in 2 | AC-03.x · U, A invariant test; re-run with transfers, loans, edits and voids: AC-11.4, AC-10.5, AC-13.9 · U, A |
-| NFR-04 | F-01 | 1 | AC-01.x · A |
+| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A; F-18: anonymous and expired-session 401 → `/login` on every screen in `tests/e2e/usability.spec.ts` (§5 F-18) · E |
+| NFR-03 | F-03; F-18 | 1, re-run in 2, 3 | AC-03.x · U, A invariant test; re-run with transfers, loans, edits and voids: AC-11.4, AC-10.5, AC-13.9 · U, A; F-18: invariant over the 10,000-transaction performance ledger (`npm run perf:invariant`), difference 0 satang on `3748af1` ([evidence](sprints/sprint-3/evidence/f-18/nfr-07-timing.md)); re-run on the release commit in AC-18.6 |
+| NFR-04 | F-01; F-18 | 1, re-run in 3 | AC-01.x · A; F-18: forced service failure on the six Sprint 3 routes returns the safe 500 body (AC-18.5 / TEST-18.5, `tests/api/hardening.api.test.ts`, §5 F-18) · A |
 | NFR-05 | F-19 (local run verified in Sprint 1; Docker in Lab 5 #23) | 1 local, Lab 5 Docker | README run-through; clean-clone container run (§3, Lab 5 #23) |
 | NFR-06 | F-19 (local restart check in Sprint 1; redeploy in Lab 5) | 1 local, Lab 5 | Restart check; Lab 5 evidence |
-| NFR-07 | F-18 | 3 | AC-18.1 / TEST-18.1 (F-18 1.0, planned): timing script `scripts/perf/nfr-07.mjs` over a 10,000-transaction ledger, plus a deployed spot check |
-| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (planned): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2) · E, M |
+| NFR-07 | F-18 | 3 | AC-18.1 / TEST-18.1 (F-18 1.0): `npm run perf:nfr07` over the 10,000-transaction ledger; every p95 ≤ 64.6 ms on `3748af1` ([timing table](sprints/sprint-3/evidence/f-18/nfr-07-timing.md), §5 F-18); re-run on the release candidate and deployed spot check at `v1.0.0` |
+| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (planned): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2; results and defects S3-01 to S3-04 in §5 F-18) · E, A |
 | NFR-09 | F-19 | 1 local, Lab 5 CI | Coverage gate in CI (`unit-api-tests` job); CI runs |
 | NFR-10 | F-01 | 1 | AC-01.6, AC-01.12, AC-01.13 / TEST-01.6, TEST-01.12, TEST-01.13 · A |
 
@@ -442,4 +442,67 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 | AC-17.6 | TEST-17.6 | A | `tests/api/admin-create-user.api.test.ts` | PASS; failing-first `447a2d2` |
 | AC-17.7 | TEST-17.7 | E | `tests/e2e/admin-create-user.spec.ts` | PASS locally; failing-first `447a2d2`, `95d464c` |
 
-**Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
+**Status:** **tested** (9 Dec 2026). PR #88 merged into `sprint-3-staging` as `9843f41`, with CI passing on the PR head `8b05388`.
+
+### F-18 Product hardening (contract 1.0, Issue #77)
+
+**Tested version:** branch `feature/F-18-hardening` from `sprint-3-staging` (`9843f41`, F-14 to F-17 merged).
+- **Commits:** tooling `3748af1`; failing tests `dd1fb4e` (RED); fixes `fea7b24` (GREEN); two more passing tests, `5e36452` (Login 500) and `d8d3d5e` (detail not-found).
+- **`npm run verify` on `d8d3d5e`:** lint and both type-checks clean; 266 unit and API tests passed, 0 failed, 0 skipped (32 files); service-layer line coverage 98.53%; build succeeded; 72 E2E tests passed, 0 failed, 0 skipped. On `fea7b24` the same run passed with 70 E2E.
+- Checked by Supichaya on 9 Dec 2026.
+
+**NFR-07 (AC-18.1).** On `3748af1`, `npm run perf:nfr07` measured the production image against the 10,000-transaction performance ledger. Every p95 was at most 64.6 ms against the 500 ms target. The full table, the machine and the method are in [nfr-07-timing.md](sprints/sprint-3/evidence/f-18/nfr-07-timing.md). No endpoint missed the target, so no index was added: no migration and no System-Level SDS §2 change. Remaining for AC-18.1: the run on the `v1.0.0` release candidate, and the deployed spot check on the `v1.0.0` revision.
+
+**NFR-08 checklist (f-18 §2.2).** Every cell is checked by an automated E2E test in `tests/e2e/usability.spec.ts` at 360 × 740, unless another file is named. No cell needed a manual check. Key to the test names:
+- **S:** the per-screen sweep, "`<screen>`: loading, error banner with Retry, 360 px and 401 → /login".
+- **Em:** "a user with no data sees the empty state…".
+- **D:** "Login and Not permitted, and every dialog, fit 360 px".
+- **F:** "Login, transaction, account, filter and Create user forms…".
+- **S3-NN:** the defect tests below.
+
+| Screen | Loading | Empty | Error + Retry | Field validation | 360 px | 401 → /login |
+|---|---|---|---|---|---|---|
+| Login | — | — | E: banner on a wrong password (`auth.spec.ts`); a 500 keeps the input and Submit retries (TEST-18.5): PASS | E (F): PASS | E (D): PASS | — |
+| Dashboard | E (S): PASS | E (Em, F-17 no-accounts card): PASS | E (S): PASS | E (S3-01): PASS after fix | E (S, Em, D: opening and remove dialogs): PASS | E (S): PASS |
+| Accounts | E (S): PASS | E (Em: "No accounts of this type." with New account): PASS | E (S): PASS | E (F; S3-02): PASS after fix | E (S, Em, D: archive dialog, new-account form): PASS | E (S): PASS |
+| Transactions (with filters) | E (S): PASS | E (Em: no rows; `search-filter.spec.ts`: no matches): PASS | E (S): PASS | E (F: filters): PASS | E (S, Em, D: open filter panel): PASS | E (S): PASS |
+| Transaction detail | E (S): PASS | — (not-found message: "Transaction detail for an id that does not exist…"): PASS | E (S): PASS | — | E (S, D: void dialog): PASS | E (S): PASS |
+| New / Edit / Duplicate | E (S, three screens): PASS | E (Em: New with no accounts): PASS | E (S; save 500 in TEST-18.5): PASS | E (F: transaction form): PASS | E (S, Em): PASS | E (S; submit with an expired session in TEST-18.5): PASS |
+| Favorites | E (S): PASS | E (Em): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
+| Summary | E (S): PASS | E (Em: the 0.00 ฿ zero state, f-08 §2.2): PASS | E (S): PASS | E (S3-03): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Reports | E (S): PASS | E (Em: both sections): PASS | E (S: both sections): PASS | E (S3-04): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Loans | E (S): PASS | E (Em: link to Accounts): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
+| Users (+ Create user) | E (S): PASS | — | E (S): PASS | E (F: Create user): PASS | E (S, D: create and disable dialogs): PASS | E (S: through a write, since the guard keeps the Administrator on Users): PASS |
+| Not permitted | — | — | — | — | E (D): PASS | — |
+
+**Failure handling (AC-18.5).**
+- **E:** in `tests/e2e/usability.spec.ts`:
+  - a Payment whose save answers 500 keeps all seven fields and saves exactly once on retry;
+  - a double click on Save sends one POST;
+  - an expired session on submit redirects to `/login` and saves nothing;
+  - a Login that answers 500 keeps the input.
+- **A:** `tests/api/hardening.api.test.ts` forces an unexpected service error on each of the six Sprint 3 routes: GET `/transactions` with filters, GET `/transactions?favorite=true`, PATCH `/transactions/:id/favorite`, GET `/summary/categories`, GET `/summary/monthly` and POST `/admin/users`. Each returns the generic 500 `INTERNAL_ERROR` body with `X-Request-Id`, and no SQL, table name, path or stack.
+
+**Defects found and fixed.** Failing-first: at `dd1fb4e`, each test below failed on its assertion. Each passes at `fea7b24`.
+
+| ID | Severity | Where | Failure | Test | RED | GREEN |
+|---|---|---|---|---|---|---|
+| S3-01 | Minor | Opening-balance dialog (Dashboard) | A server `VALIDATION_ERROR` showed as a generic banner, not on the field it names; Date was never marked invalid | "S3-01: opening balance dialog…" | `dd1fb4e` | `fea7b24` |
+| S3-02 | Minor | Accounts: New account and rename | Every server validation error showed "Request validation failed" under Name, whatever field it named | "S3-02: New account and rename…" | `dd1fb4e` | `fea7b24` |
+| S3-03 | Minor | Summary range | A server `VALIDATION_ERROR` on `from` or `to` showed as a banner with Retry, which cannot fix it, not on the range | "S3-03: Summary range…" | `dd1fb4e` | `fea7b24` |
+| S3-04 | Minor | Reports range and year | The same as S3-03, for `from`, `to` and `year` | "S3-04: Reports range and year…" | `dd1fb4e` | `fea7b24` |
+
+All four are minor: the client checks the same rules first, so a user only meets them if the client and server rules drift apart. The fix adds a shared `validationIssues()` in `web/src/api/http.ts`, and no API response changes.
+
+**NFR-03 and NFR-02.** The invariant over the performance ledger holds, with a difference of 0 satang and SQL balances equal to the engine on all 11 accounts ([evidence](sprints/sprint-3/evidence/f-18/nfr-07-timing.md)). The NFR-02 route-list test, TEST-01.7, passes with every Sprint 3 route.
+
+| AC | TEST | Level | Test file or script | Result |
+|---|---|---|---|---|
+| AC-18.1 | TEST-18.1 | Measurement | `scripts/perf/nfr-07.mjs` (`npm run perf:nfr07`) | PASS on `3748af1` (p95 ≤ 64.6 ms); release-candidate run and deployed spot check at `v1.0.0` |
+| AC-18.2 | TEST-18.2 | E | `tests/e2e/usability.spec.ts` | PASS (checklist above) |
+| AC-18.3 | TEST-18.3 | E | `tests/e2e/usability.spec.ts` | PASS; failing-first `dd1fb4e` (S3-01 to S3-04) |
+| AC-18.4 | TEST-18.4 | E | `tests/e2e/usability.spec.ts` | PASS |
+| AC-18.5 | TEST-18.5 | E, A | `tests/e2e/usability.spec.ts`, `tests/api/hardening.api.test.ts` | PASS |
+| AC-18.6 | TEST-18.6 | U, A, E, M | `npm run verify`, CI on the release PR, `npm run perf:invariant`, Sprint 1 to 3 journeys | Not run yet: needs the `v1.0.0` release commit and its deployed revision. The parts that can run before release pass on this branch: `npm run verify` above, and the invariant on `3748af1`. |
+
+**Status:** **implemented** (9 Dec 2026): AC-18.2 to AC-18.5 pass, and AC-18.1 passes on the branch. F-18 becomes **tested** when it merges into `sprint-3-staging` with CI green. AC-18.6 and the release-candidate timing are done with the `v1.0.0` release.
