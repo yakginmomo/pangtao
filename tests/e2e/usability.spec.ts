@@ -276,6 +276,14 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     await expectNoHorizontalOverflow(page, 'Loans (empty)');
   });
 
+  test('TEST-18.2 (AC-18.2): Transaction detail for an id that does not exist shows the not-found message', async ({ page }) => {
+    await login(page, 'alice@example.test');
+    await page.goto('/transactions/00000000-0000-4000-8000-000000000000');
+    await expect(page.getByTestId('transaction-not-found')).toHaveText('Transaction not found.');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page, 'Transaction detail (not found)');
+  });
+
   test('TEST-18.4 (AC-18.4): Login and Not permitted, and every dialog, fit 360 px', async ({ page }) => {
     await page.goto('/login');
     await expect(page.locator('#email')).toBeVisible();
