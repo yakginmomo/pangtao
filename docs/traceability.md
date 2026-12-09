@@ -337,7 +337,7 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 ### F-14 Search and filter history (contract 1.0, Issue #74)
 
-**Tested version:** branch `feature/F-14-search-filter` from `sprint-3-staging` (`b26051c`). Failing-test commit `f989915`; implementation commit `0e26df9`. `npm run verify` on `0e26df9`: lint and both type-checks clean, 227 unit and API tests passed, 0 failed, 0 skipped (26 files), service-layer line coverage 98.63%, build succeeded, 38 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+**Tested version:** branch `feature/F-14-search-filter` from `sprint-3-staging` (`b26051c`). Failing-test commit `f989915`; implementation commit `0e26df9`; review-defect failing-test commit `7792656` and fix commit `04e76b8`. `npm run verify` on `04e76b8`: lint and both type-checks clean, 230 unit and API tests passed, 0 failed, 0 skipped (27 files), service-layer line coverage 98.63%, build succeeded, 41 E2E tests passed, 0 failed, 0 skipped. (On `0e26df9`, before the review: 227 unit and API, 38 E2E, 0 failed, 0 skipped.) CI runs on the PR.
 
 **Failing-first.** At `f989915`, on the pre-change code, all eight API tests in `tests/api/search-filter.api.test.ts` failed: `TEST-14.1` to `14.6` received 400 instead of 200 (the strict F-15 schema rejected the new parameters as unknown), `TEST-14.7` received `Unknown field: from` instead of a validation of `from`, and `TEST-14.8` received 400 instead of 404. In `tests/unit/search-filter.test.ts`, `TEST-14.4` U failed on `escapeLikePattern` (a stub returning its input) and the schema case accepting every filter failed; the thirteen `TEST-14.7` U parameter cases already passed, because the strict schema rejected those parameters as unknown. All three `TEST-14.9` E2E tests in `tests/e2e/search-filter.spec.ts` failed (no filter panel).
 
@@ -353,7 +353,13 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 | AC-14.6 | TEST-14.6 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
 | AC-14.7 | TEST-14.7 | U, A | `tests/unit/search-filter.test.ts`, `tests/api/search-filter.api.test.ts` | PASS; API failing-first `f989915` |
 | AC-14.8 | TEST-14.8 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
-| AC-14.9 | TEST-14.9 | E | `tests/e2e/search-filter.spec.ts` | PASS locally; failing-first `f989915` |
+| AC-14.9 | TEST-14.9 | U, E | `tests/unit/history-filters.test.ts`, `tests/e2e/search-filter.spec.ts` | PASS locally; failing-first `f989915`, review defects `7792656` |
+
+**Review defects (PR #86, changes requested by the reviewer).** Fixed failing-first: RED `7792656`, GREEN `04e76b8`. At `7792656`, the three unit tests in `tests/unit/history-filters.test.ts` and three new `TEST-14.9` E2E tests failed on assertions, and the three earlier `TEST-14.9` E2E tests still passed:
+- A URL amount of 17 or more digits made the chip formatter throw (`formatSatang` needs a safe integer), which blanked the page. Chips now format URL amounts with BigInt, and the inline error says the amount is above the maximum.
+- A 404 dropped both `accountId` and `categoryId`. Only the filter account whose id is not in the User's accounts is now cleared (f-14 §2.2 "clears that filter"). The E2E test stopped at this URL check at `7792656`, so its reload step, which checks that the notice does not return, ran only from `04e76b8`.
+- `favorite=false` had no chip, so the page did not count it as filtered.
+- An error loading the accounts left the filter selects silently empty. A banner with Retry now shows.
 
 **Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
 

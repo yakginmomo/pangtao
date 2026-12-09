@@ -173,7 +173,7 @@ Dates more than 90 days old are inserted through Prisma, as TEST-13.4 does, beca
 
 ## 7. Remaining work (Part C)
 
-Status at **27 November 2026**, base `sprint-3-staging` at `d0bc6fd` and `main` at `b023708` (`v0.3.0`, F-15 released and accepted). Updated at every merge and release; previous states stay in git history.
+Status at **9 December 2026**, base `sprint-3-staging` at `b26051c` and `main` at `b023708` (`v0.3.0`, F-15 released and accepted); F-14 is on `feature/F-14-search-filter` in PR #86. Updated at every merge and release; previous states stay in git history.
 
 ### 7.1 Status vocabulary
 
@@ -192,7 +192,7 @@ A feature is reported at the lowest status any of its ACs has reached; an unexec
 | Feature or defect | Current status | Remaining action | Owner and target |
 |---|---|---|---|
 | **F-15** Favorites and duplicate (#73) | **accepted**: 9 of 9 ACs pass; PR #81 (`49018bc`), RED `1764d74`, GREEN `84d41bd`/`fee71b1`; released in `v0.3.0` (`b023708`, release PR #84), deploy run [45948980771](https://github.com/yakginmomo/pangtao/actions/runs/45948980771): 204 unit and API tests, 35 E2E, 0 failed, 0 skipped; revision `pangtao-00012-29s`; post-deploy checks PD3-1 to PD3-11 passed on 27 Nov ([release-v0.3.0.md](release-v0.3.0.md)) | Close #73; multi-line duplicate and the full journey re-run on a reset ledger at `v1.0.0` | Chawin (review: Supichaya) · done 27 Nov |
-| **F-14** Search and filter (#74) | **implemented**: 9 of 9 ACs pass on `feature/F-14-search-filter`; RED `f989915`, GREEN `0e26df9`; `npm run verify` on `0e26df9`: 227 unit and API tests, 38 E2E, 0 failed, 0 skipped (traceability §5) | Review and merge the PR into `sprint-3-staging`; CI on the merge; release in `v1.0.0` with the journey step 3 post-deploy check | Chawin · before 13 Dec |
+| **F-14** Search and filter (#74) | **implemented**: 9 of 9 ACs pass on `feature/F-14-search-filter`; RED `f989915`, GREEN `0e26df9`; review defects RED `7792656`, GREEN `04e76b8`; `npm run verify` on `04e76b8`: 230 unit and API tests, 41 E2E, 0 failed, 0 skipped (traceability §5) | Review and merge the PR into `sprint-3-staging`; CI on the merge; release in `v1.0.0` with the journey step 3 post-deploy check | Chawin · before 13 Dec |
 | **F-17** Administrator creates a user (#75) | planned (contract 1.0 merged, PR #72); 0 of 7 ACs | Issue; RED tests; `POST /admin/users`, `EMAIL_EXISTS`, Create user dialog; merge | Supichaya · before 13 Dec |
 | **F-16** Category summary and monthly report (#76) | planned (contract 1.0 merged, PR #72); 0 of 8 ACs | Issue; RED tests incl. the share-rounding unit test; two summary endpoints; Reports screen; merge | Chawin · before 13 Dec |
 | **F-18** Product hardening (#77) | planned (contract 1.0 merged, PR #72); 0 of 6 ACs | Timing script and performance ledger; NFR-08 checklist and E2E sweep; failure-handling checks; defects fixed failing-first; regression on the release commit | Chawin (NFR-07), Supichaya (NFR-08, failure handling) · before 13 Dec |
