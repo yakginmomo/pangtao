@@ -80,7 +80,9 @@ describe('F-16 Category Summary and Monthly Report (STS)', () => {
   const f08 = async (token: string, from: string, to: string) => {
     const res = await as(token).get(`${SUMMARY_URL}?from=${from}&to=${to}`);
     expect(res.status).toBe(200);
-    return res.body as { income: number; expense: number; net: number };
+    // The totals only: F-08 also echoes `from` and `to`.
+    const { income, expense, net } = res.body as { income: number; expense: number; net: number };
+    return { income, expense, net };
   };
 
   const monthly = async (token: string, year: number): Promise<MonthlyResponse> => {

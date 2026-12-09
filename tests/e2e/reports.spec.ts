@@ -114,7 +114,8 @@ test.describe('F-16 Category Summary and Monthly Report (STS)', () => {
     await page.getByTestId('line-target-0').selectOption({ label: 'Groceries' });
     await page.getByTestId('line-amount-0').fill('100.00');
     await page.getByTestId('payment-submit').click();
-    await expect(page).toHaveURL(/\/transactions\/[0-9a-f-]{36}$/);
+    // A new (not duplicated) transaction returns to the Dashboard (f-05 §1, step 6).
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/$/);
     await page.getByTestId('nav-reports').click();
 
     await setCategoryRange(page, bangkokDate(-30), today);

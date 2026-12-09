@@ -40,3 +40,14 @@ export function parseThbToSatang(input: string): number | null {
   const value = Number(satang);
   return Number.isSafeInteger(value) ? value : null;
 }
+
+/**
+ * f-16 §1 (Q-12): integer basis points as a percentage with two decimals, by integer
+ * formatting only: `6429` → `64.29%`, `10000` → `100.00%`, `5` → `0.05%`.
+ */
+export function formatBasisPoints(basisPoints: number): string {
+  if (!Number.isSafeInteger(basisPoints) || basisPoints < 0) {
+    throw new Error('Share must be a non-negative integer number of basis points');
+  }
+  return `${Math.trunc(basisPoints / 100)}.${String(basisPoints % 100).padStart(2, '0')}%`;
+}

@@ -93,7 +93,7 @@ export function isRealCalendarDate(date: string): boolean {
   );
 }
 
-/** F-16 (f-16 §1): the calendar year of `now` in `timeZone`. Not implemented yet (F-16 RED). */
-export function currentYear(_timeZone: string = DEFAULT_TIME_ZONE, _now: Date = new Date()): number {
-  return 0;
+/** F-16 (f-16 §1): the calendar year of `now` in `timeZone`, the monthly report's default year. */
+export function currentYear(timeZone: string = DEFAULT_TIME_ZONE, now: Date = new Date()): number {
+  return Number(todayInTimeZone(timeZone, now).slice(0, 4));
 }
