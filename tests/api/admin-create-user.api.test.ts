@@ -2,6 +2,7 @@ import util from 'util';
 import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcrypt';
+import { Prisma } from '@prisma/client';
 import { app } from '../../server/src/app.js';
 import { prisma } from '../../server/src/prisma.js';
 import { resetDatabase, createTestSession } from '../helpers/db.helper.js';
@@ -126,6 +127,71 @@ describe('F-17 Administrator Creates a User (STS)', () => {
     const conflict = first.status === 409 ? first : second;
     expect(conflict.body.error.code).toBe('EMAIL_EXISTS');
     expect(await prisma.user.count({ where: { email: 'dave@example.test' } })).toBe(1);
+  });
+
+  it('AC-17.3: a unique-index violation on the insert (a concurrent duplicate) is 409 EMAIL_EXISTS, never a 500, and saves nothing', async () => {
+    // The parallel requests in TEST-17.3 do not reliably collide, so the violation the
+    // unique index raises when a duplicate slips past the check is produced directly here.
+    const violation = new Prisma.PrismaClientKnownRequestError('Unique constraint failed on the fields: (`email`)', {
+      code: 'P2002',
+      clientVersion: 'test',
+      meta: { target: ['email'] },
+    });
+    const spy = vi.spyOn(prisma, '$transaction').mockRejectedValueOnce(violation);
+    try {
+      const res = await createAs(adminToken, carolBody({ email: 'erin@example.test', displayName: 'Erin' }));
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('EMAIL_EXISTS');
+      expect(res.text).not.toContain(INITIAL_PASSWORD);
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await prisma.user.count({ where: { email: 'erin@example.test' } })).toBe(0);
+  });
+
+  it('AC-17.3 (f-17 §1 order of checks): an existing email is refused by the check, before any insert is attempted', async () => {
+    type UserDelegate = Prisma.TransactionClient['user'];
+    type TransactionCallback = (tx: Prisma.TransactionClient) => Promise<unknown>;
+    const realTransaction = prisma.$transaction.bind(prisma) as unknown as (fn: TransactionCallback) => Promise<unknown>;
+    let createCalls = 0;
+
+    // Run the real transaction, but count every `tx.user.create` the service makes.
+    const countingClient = (tx: Prisma.TransactionClient): Prisma.TransactionClient =>
+      new Proxy(tx, {
+        get(target, prop) {
+          const value = Reflect.get(target, prop);
+          if (prop !== 'user') return value;
+          return new Proxy(value as UserDelegate, {
+            get(users, method) {
+              if (method === 'create') {
+                return (...args: Parameters<UserDelegate['create']>) => {
+                  createCalls += 1;
+                  return users.create(...args);
+                };
+              }
+              return Reflect.get(users, method);
+            },
+          });
+        },
+      });
+    const spy = vi
+      .spyOn(prisma, '$transaction')
+      .mockImplementation(((fn: TransactionCallback) => realTransaction((tx) => fn(countingClient(tx)))) as unknown as typeof prisma.$transaction);
+
+    try {
+      const duplicate = await createAs(adminToken, carolBody({ email: 'ALICE@example.test', displayName: 'Another Alice' }));
+      expect(duplicate.status).toBe(409);
+      expect(duplicate.body.error.code).toBe('EMAIL_EXISTS');
+      expect(createCalls).toBe(0);
+
+      // Control: the same wrapper does see the insert for a new email.
+      const created = await createAs(adminToken, carolBody());
+      expect(created.status).toBe(201);
+      expect(createCalls).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('TEST-17.4 (AC-17.4): Each invalid body is 400 VALIDATION_ERROR naming the field, saves nothing and never contains the password', async () => {

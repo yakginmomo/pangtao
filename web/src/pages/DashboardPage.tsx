@@ -196,34 +196,34 @@ const SectionCard: React.FC<{
                   )}
                   {account.openingBalance ? (
                     <>
-                        <span
-                          data-testid={`opening-balance-info-${account.name}`}
-                          style={{ fontSize: font.size.xs, color: colors.textMuted }}
-                        >
-                          Opening balance {formatSatang(account.openingBalance.amount)} on{' '}
-                          {formatCalendarDate(account.openingBalance.date)}
-                        </span>
-                        {/* f-12 §2.2: active accounts can correct or remove it; archived ones show the text only. */}
-                        {!account.isArchived && (
-                          <>
-                            <button
-                              type="button"
-                              className="pt-pill-btn"
-                              data-testid={`edit-opening-balance-${account.name}`}
-                              aria-label={`Edit opening balance for ${account.name}`}
-                              onClick={() => onEditOpeningBalance(account)}
-                            >
-                              Edit opening balance
-                            </button>
-                            <button
-                              type="button"
-                              className="pt-pill-btn"
-                              data-testid={`remove-opening-balance-${account.name}`}
-                              aria-label={`Remove opening balance for ${account.name}`}
-                              onClick={() => onRemoveOpeningBalance(account)}
-                            >
-                              Remove
-                            </button>
+                      <span
+                        data-testid={`opening-balance-info-${account.name}`}
+                        style={{ fontSize: font.size.xs, color: colors.textMuted }}
+                      >
+                        Opening balance {formatSatang(account.openingBalance.amount)} on{' '}
+                        {formatCalendarDate(account.openingBalance.date)}
+                      </span>
+                      {/* f-12 §2.2: active accounts can correct or remove it; archived ones show the text only. */}
+                      {!account.isArchived && (
+                        <>
+                          <button
+                            type="button"
+                            className="pt-pill-btn"
+                            data-testid={`edit-opening-balance-${account.name}`}
+                            aria-label={`Edit opening balance for ${account.name}`}
+                            onClick={() => onEditOpeningBalance(account)}
+                          >
+                            Edit opening balance
+                          </button>
+                          <button
+                            type="button"
+                            className="pt-pill-btn"
+                            data-testid={`remove-opening-balance-${account.name}`}
+                            aria-label={`Remove opening balance for ${account.name}`}
+                            onClick={() => onRemoveOpeningBalance(account)}
+                          >
+                            Remove
+                          </button>
                         </>
                       )}
                     </>
@@ -480,46 +480,46 @@ export const DashboardPage: React.FC = () => {
           <DashboardSkeleton />
         ) : accountsQuery.isSuccess ? (
           <>
-          {accountsQuery.data.length === 0 && (
-            // f-17 §1 step 4: a new user starts with no accounts; point them to Accounts (F-09).
-            <div
-              data-testid="dashboard-no-accounts"
-              className="pt-card"
-              style={{
-                borderRadius: radius.xl,
-                padding: space[5],
-                marginBottom: space[6],
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: space[3],
-              }}
-            >
-              <div style={{ minWidth: 0 }}>
-                <h3 style={{ ...cardTitleStyle, marginBottom: space[1] }}>You have no accounts yet</h3>
-                <p style={{ margin: 0, color: colors.textMuted, fontSize: font.size.sm }}>
-                  Create your first account to start recording money in and out.
-                </p>
+            {accountsQuery.data.length === 0 && (
+              // f-17 §1 step 4: a new user starts with no accounts; point them to Accounts (F-09).
+              <div
+                data-testid="dashboard-no-accounts"
+                className="pt-card"
+                style={{
+                  borderRadius: radius.xl,
+                  padding: space[5],
+                  marginBottom: space[6],
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: space[3],
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ ...cardTitleStyle, marginBottom: space[1] }}>You have no accounts yet</h3>
+                  <p style={{ margin: 0, color: colors.textMuted, fontSize: font.size.sm }}>
+                    Create your first account to start recording money in and out.
+                  </p>
+                </div>
+                <Link to="/accounts" className="pt-btn-primary">
+                  <Icon name="add" size={1.125} />
+                  Go to Accounts
+                </Link>
               </div>
-              <Link to="/accounts" className="pt-btn-primary">
-                <Icon name="add" size={1.125} />
-                Go to Accounts
-              </Link>
+            )}
+            <div style={gridStyle}>
+              {SECTIONS.map((section) => (
+                <SectionCard
+                  key={section.key}
+                  section={section}
+                  accounts={accountsQuery.data.filter((account) => account.type === section.type)}
+                  onSetOpeningBalance={startOpening('create')}
+                  onEditOpeningBalance={startOpening('edit')}
+                  onRemoveOpeningBalance={setRemovingAccount}
+                />
+              ))}
             </div>
-          )}
-          <div style={gridStyle}>
-            {SECTIONS.map((section) => (
-              <SectionCard
-                key={section.key}
-                section={section}
-                accounts={accountsQuery.data.filter((account) => account.type === section.type)}
-                onSetOpeningBalance={startOpening('create')}
-                onEditOpeningBalance={startOpening('edit')}
-                onRemoveOpeningBalance={setRemovingAccount}
-              />
-            ))}
-          </div>
           </>
         ) : null}
 

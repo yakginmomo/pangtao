@@ -16,8 +16,9 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const FIELDS: readonly Field[] = ['email', 'displayName', 'password'];
 
-// A pragmatic mirror of the server's email check; the server stays authoritative.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// The pattern Zod 3's `.email()` uses on the server (CreateUserSchema), so the dialog never
+// sends an email the server would reject; the server stays authoritative.
+const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
 
 /** f-17 §1: the same rules as CreateUserSchema, so an invalid request is never sent. */
 function validate(email: string, displayName: string, password: string): FieldErrors {
