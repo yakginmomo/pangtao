@@ -182,4 +182,66 @@ test.describe('F-14 Search and Filter History (STS)', () => {
     await expect(page).toHaveURL(/\/transactions$/);
     await expect(page.getByTestId('history-row')).toHaveCount(6);
   });
+
+  test('TEST-14.9 (AC-14.9): a 404 clears only the stale filter account, and the notice does not return on reload (PR #86 review)', async ({
+    page,
+  }) => {
+    const ledger = await insertSearchLedger(aliceId, bobId);
+    const bobDining = (await prisma.account.findFirstOrThrow({ where: { userId: bobId, name: 'Dining' } })).id;
+    const bank = ledger.ids['Bank Account'];
+    await loginAs(page, 'alice@example.test');
+    await page.goto(`/transactions?accountId=${bank}&categoryId=${bobDining}`);
+
+    // f-14 §2.2: "clears that filter": the valid Bank Account filter stays.
+    await expect(page.getByTestId('history-notice')).toHaveText('That account was not found');
+    await expect(page).toHaveURL(new RegExp(`/transactions\\?accountId=${bank}$`));
+    await expect(page.getByTestId('history-row')).toHaveCount(4);
+    await expect(page.getByTestId('filter-chip')).toHaveText(['Account: Bank Account']);
+
+    await page.reload();
+    await expect(page.getByTestId('history-row')).toHaveCount(4);
+    await expect(page.getByTestId('history-notice')).toHaveCount(0);
+  });
+
+  test('TEST-14.9 (AC-14.9): an oversized amount in the URL shows an inline error instead of a blank page (PR #86 review)', async ({
+    page,
+  }) => {
+    await insertSearchLedger(aliceId, bobId);
+    await loginAs(page, 'alice@example.test');
+    await page.goto('/transactions?minAmount=99999999999999999999');
+
+    await expect(page.getByRole('heading', { name: 'Transaction history' })).toBeVisible();
+    await expect(page.getByTestId('filter-chip')).toHaveText(['Amount: from 999,999,999,999,999,999.99 ฿']);
+    await expect(page.getByTestId('filter-min-error')).toHaveText('Amount must be at most 100,000,000.00 THB.');
+    await expect(page.getByTestId('filters-apply')).toBeDisabled();
+  });
+
+  test('TEST-14.9 (AC-14.9): when the accounts cannot be loaded the filter panel says so with Retry (PR #86 review)', async ({
+    page,
+  }) => {
+    await insertSearchLedger(aliceId, bobId);
+    await loginAs(page, 'alice@example.test');
+    let failAccounts = true;
+    await page.route('**/api/v1/accounts', async (route) => {
+      if (failAccounts) {
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.goto('/transactions');
+
+    const banner = page.getByTestId('filter-accounts-error');
+    await expect(banner).toContainText('Unable to load your accounts for the filters.');
+    await expect(page.getByTestId('history-row')).toHaveCount(6);
+
+    failAccounts = false;
+    await banner.getByRole('button', { name: 'Retry' }).click();
+    await expect(banner).toHaveCount(0);
+    await expect(page.getByLabel('Category', { exact: true }).locator('option', { hasText: 'Dining' })).toHaveCount(1);
+  });
 });
