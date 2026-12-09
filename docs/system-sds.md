@@ -103,7 +103,7 @@ Income and expense summaries read only lines whose target account type is Income
 
 Sprint 2 adds the Accounts (F-09) and Loans (F-10) screens to the navigation; Sprint 3 adds Favorites (F-15) and Reports (F-16) screens in the same way.
 
-**Navigation.** A top bar shows the brand, a role-based menu (User: Dashboard, Accounts, History, Favorites, Summary, Reports, Loans; Administrator: Users), the current user’s name and Log out. A route guard sends unauthenticated visitors to /login and shows a Not permitted page for the wrong role. After login, a User lands on the Dashboard and an Administrator on Users.
+**Navigation.** A top bar shows the brand, a role-based menu (User: Dashboard, Accounts, History, Favorites, Summary, Reports, Loans; Administrator: Users), the current user’s name and Log out. Below 1100 px the menu, the name and Log out move into a panel that a Menu button opens; the panel closes when a link is followed, on Escape and on a click outside the bar. A Skip to content link is the first keyboard stop. A route guard sends unauthenticated visitors to /login and shows a Not permitted page for the wrong role. After login, a User lands on the Dashboard and an Administrator on Users.
 
 **Shared behavior.**
 
