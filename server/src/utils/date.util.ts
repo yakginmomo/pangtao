@@ -92,3 +92,8 @@ export function isRealCalendarDate(date: string): boolean {
     parsed.getUTCDate() === day
   );
 }
+
+/** F-16 (f-16 §1): the calendar year of `now` in `timeZone`. Not implemented yet (F-16 RED). */
+export function currentYear(_timeZone: string = DEFAULT_TIME_ZONE, _now: Date = new Date()): number {
+  return 0;
+}

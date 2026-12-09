@@ -205,6 +205,9 @@ describe('F-01 Authentication and Authorization Foundation (STS)', () => {
         { method: 'POST', path: '/api/v1/transactions/:id/void', access: 'USER' },
         // F-15 (Sprint 3): favorites toggle is User-only.
         { method: 'PATCH', path: '/api/v1/transactions/:id/favorite', access: 'USER' },
+        // F-16 (Sprint 3): category summary and monthly report are User-only.
+        { method: 'GET', path: '/api/v1/summary/categories', access: 'USER' },
+        { method: 'GET', path: '/api/v1/summary/monthly', access: 'USER' },
       ])
     );
 

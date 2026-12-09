@@ -37,3 +37,16 @@ export function computeIncomeExpense(
 
   return { income, expense, net: income - expense };
 }
+
+/** F-16 (Q-12, S3-D7): integer basis-point shares by largest remainder. Not implemented yet (F-16 RED). */
+export function computeShares(amounts: readonly bigint[]): bigint[] {
+  return amounts.map(() => 0n);
+}
+
+/** F-16 (FR-23): expense per Expense account. Not implemented yet (F-16 RED). */
+export function computeExpenseByAccount(
+  _accounts: readonly LedgerAccount[],
+  _transactions: readonly LedgerTransaction[]
+): Map<string, bigint> {
+  return new Map();
+}
