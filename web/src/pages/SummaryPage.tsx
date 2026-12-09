@@ -48,20 +48,6 @@ const presetButton = (active: boolean): React.CSSProperties => ({
   cursor: 'pointer',
 });
 
-const dateInputStyle: React.CSSProperties = {
-  display: 'block',
-  width: '100%',
-  minWidth: 0,
-  marginTop: space[1],
-  padding: '0.4rem 0.5rem',
-  borderRadius: radius.md,
-  border: `1px solid ${colors.parchment}`,
-  backgroundColor: colors.surfaceInput,
-  color: colors.textPrimary,
-  fontFamily: font.family,
-  fontSize: font.size.sm,
-};
-
 const MetricCard: React.FC<{ label: string; value: string; testId: string; accent: string }> = ({
   label,
   value,
@@ -230,7 +216,8 @@ export const SummaryPage: React.FC = () => {
                   onChange={(event) =>
                     setCustomRange((current) => ({ ...current, from: event.target.value }))
                   }
-                  style={dateInputStyle}
+                  className={`pt-glass-input${serverRangeIssues.from !== undefined ? ' pt-glass-input--error' : ''}`}
+                  style={{ marginTop: space[1] }}
                 />
               </label>
               <label
@@ -251,7 +238,8 @@ export const SummaryPage: React.FC = () => {
                   onChange={(event) =>
                     setCustomRange((current) => ({ ...current, to: event.target.value }))
                   }
-                  style={dateInputStyle}
+                  className={`pt-glass-input${serverRangeIssues.to !== undefined ? ' pt-glass-input--error' : ''}`}
+                  style={{ marginTop: space[1] }}
                 />
               </label>
             </div>

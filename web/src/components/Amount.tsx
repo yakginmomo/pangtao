@@ -24,7 +24,7 @@ export const Amount: React.FC<{ satang: number; size: string; testId?: string }>
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: space[2], flexWrap: 'wrap', justifyContent: 'flex-end' }}>
     <span
       data-testid={testId}
-      style={{ fontSize: size, fontWeight: font.weight.bold, color: colors.textPrimary, fontVariantNumeric: 'tabular-nums' }}
+      style={{ fontSize: size, fontWeight: font.weight.bold, color: colors.textPrimary, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
     >
       {formatSatang(satang)}
     </span>

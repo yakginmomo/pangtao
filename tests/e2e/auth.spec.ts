@@ -30,9 +30,9 @@ test.describe('TEST-01.14 (AC-01.14): End-to-End Authentication Journey', () => 
     await expect(page.locator('h2')).toContainText('Welcome back, Alice User');
     await expect(page.locator('header')).toContainText('USER');
 
-    // 4. Role restriction: Alice visiting /admin/users sees 403 Not Permitted
+    // 4. Role restriction: Alice visiting /admin/users sees Not permitted
     await page.goto('/admin/users');
-    await expect(page.locator('h2')).toContainText('403 - Not Permitted');
+    await expect(page.locator('h2')).toHaveText('Not permitted');
 
     // 5. Logout
     await page.click('button:has-text("Log out")');

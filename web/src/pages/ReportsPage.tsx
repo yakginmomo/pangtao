@@ -47,20 +47,6 @@ const sectionHeading: React.CSSProperties = {
   margin: `0 0 ${space[3]}`,
 };
 
-const inputStyle: React.CSSProperties = {
-  display: 'block',
-  width: '100%',
-  minWidth: 0,
-  marginTop: space[1],
-  padding: '0.4rem 0.5rem',
-  borderRadius: radius.md,
-  border: `1px solid ${colors.parchment}`,
-  backgroundColor: colors.surfaceInput,
-  color: colors.textPrimary,
-  fontFamily: font.family,
-  fontSize: font.size.sm,
-};
-
 const errorText: React.CSSProperties = {
   margin: `${space[2]} 0 0`,
   fontSize: font.size.sm,
@@ -130,7 +116,7 @@ const CategorySection: React.FC = () => {
         Spending by category
       </h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: space[3] }}>
-        <label style={{ flex: '1 1 10rem', minWidth: 0, fontSize: font.size.sm, color: colors.textSecondary }}>
+        <label style={{ flex: '1 1 10rem', maxWidth: '16rem', minWidth: 0, fontSize: font.size.sm, color: colors.textSecondary }}>
           From
           <input
             type="date"
@@ -139,10 +125,11 @@ const CategorySection: React.FC = () => {
             aria-describedby={shownRangeError ? 'reports-range-error' : undefined}
             value={range.from}
             onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))}
-            style={inputStyle}
+            className={`pt-glass-input${serverIssues.from !== undefined ? ' pt-glass-input--error' : ''}`}
+            style={{ marginTop: space[1] }}
           />
         </label>
-        <label style={{ flex: '1 1 10rem', minWidth: 0, fontSize: font.size.sm, color: colors.textSecondary }}>
+        <label style={{ flex: '1 1 10rem', maxWidth: '16rem', minWidth: 0, fontSize: font.size.sm, color: colors.textSecondary }}>
           To
           <input
             type="date"
@@ -151,7 +138,8 @@ const CategorySection: React.FC = () => {
             aria-describedby={shownRangeError ? 'reports-range-error' : undefined}
             value={range.to}
             onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))}
-            style={inputStyle}
+            className={`pt-glass-input${serverIssues.to !== undefined ? ' pt-glass-input--error' : ''}`}
+            style={{ marginTop: space[1] }}
           />
         </label>
       </div>
@@ -272,7 +260,7 @@ const MonthlySection: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="reports-monthly-heading" className="pt-card" style={cardStyle}>
+    <section aria-labelledby="reports-monthly-heading" className="pt-card pt-report-card" style={cardStyle}>
       <h3 id="reports-monthly-heading" style={sectionHeading}>
         Monthly report
       </h3>
@@ -280,6 +268,7 @@ const MonthlySection: React.FC = () => {
         <button
           type="button"
           className="pt-btn-secondary"
+          style={{ minWidth: '2.375rem' }}
           data-testid="reports-year-prev"
           aria-label="Previous year"
           disabled={lastValidYear <= MIN_YEAR}
@@ -297,12 +286,14 @@ const MonthlySection: React.FC = () => {
             aria-invalid={yearError !== null ? true : undefined}
             aria-describedby={yearError !== null ? 'reports-year-error' : undefined}
             onChange={(event) => setYearText(event.target.value.trim())}
-            style={inputStyle}
+            className={`pt-glass-input${yearError !== null ? ' pt-glass-input--error' : ''}`}
+            style={{ marginTop: space[1] }}
           />
         </label>
         <button
           type="button"
           className="pt-btn-secondary"
+          style={{ minWidth: '2.375rem' }}
           data-testid="reports-year-next"
           aria-label="Next year"
           disabled={lastValidYear >= MAX_YEAR}
@@ -335,48 +326,54 @@ const MonthlySection: React.FC = () => {
               No income or expense recorded in {report.year}.
             </p>
           )}
-          <table className="pt-report-table" style={{ marginTop: space[4] }}>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col" className="pt-num">
-                  Income
-                </th>
-                <th scope="col" className="pt-num">
-                  Expense
-                </th>
-                <th scope="col" className="pt-num">
-                  Net
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.months.map((row) => (
-                <tr key={row.month} data-testid="month-row">
-                  <th scope="row">{MONTH_NAMES[row.month - 1]}</th>
-                  <td data-testid="month-income" className="pt-num">
-                    {formatSatang(row.income)}
-                  </td>
-                  <td data-testid="month-expense" className="pt-num">
-                    {formatSatang(row.expense)}
-                  </td>
-                  <td data-testid="month-net" className="pt-num" style={row.net < 0 ? { color: NEGATIVE_COLOR } : undefined}>
-                    {formatNet(row.net)}
+          <div className="pt-table-scroll" style={{ marginTop: space[4] }}>
+            <table className="pt-report-table pt-report-table--monthly">
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col" className="pt-num">
+                    Income
+                  </th>
+                  <th scope="col" className="pt-num">
+                    Expense
+                  </th>
+                  <th scope="col" className="pt-num">
+                    Net
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.months.map((row) => (
+                  <tr key={row.month} data-testid="month-row">
+                    <th scope="row">
+                      {/* Phones show the short name, so the four columns fit 360 px without wrapping. */}
+                      <span className="pt-month-long">{MONTH_NAMES[row.month - 1]}</span>
+                      <span className="pt-month-short">{MONTH_NAMES[row.month - 1].slice(0, 3)}</span>
+                    </th>
+                    <td data-testid="month-income" className="pt-num">
+                      {formatSatang(row.income)}
+                    </td>
+                    <td data-testid="month-expense" className="pt-num">
+                      {formatSatang(row.expense)}
+                    </td>
+                    <td data-testid="month-net" className="pt-num" style={row.net < 0 ? { color: NEGATIVE_COLOR } : undefined}>
+                      {formatNet(row.net)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr data-testid="monthly-total">
+                  <th scope="row">Total {report.year}</th>
+                  <td className="pt-num">{formatSatang(report.totals.income)}</td>
+                  <td className="pt-num">{formatSatang(report.totals.expense)}</td>
+                  <td className="pt-num" style={report.totals.net < 0 ? { color: NEGATIVE_COLOR } : undefined}>
+                    {formatNet(report.totals.net)}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr data-testid="monthly-total">
-                <th scope="row">Total {report.year}</th>
-                <td className="pt-num">{formatSatang(report.totals.income)}</td>
-                <td className="pt-num">{formatSatang(report.totals.expense)}</td>
-                <td className="pt-num" style={report.totals.net < 0 ? { color: NEGATIVE_COLOR } : undefined}>
-                  {formatNet(report.totals.net)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+              </tfoot>
+            </table>
+          </div>
         </>
       ) : null}
     </section>

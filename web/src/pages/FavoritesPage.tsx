@@ -118,7 +118,7 @@ export const FavoritesPage: React.FC = () => {
                 No favorites yet. Use the star on a transaction to add one.
               </p>
               <Link to="/transactions" style={{ color: colors.cobalt, fontWeight: font.weight.semibold }}>
-                Go to Transactions
+                Go to History
               </Link>
             </div>
           ) : page ? (

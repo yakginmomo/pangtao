@@ -107,6 +107,7 @@ body {
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.6;
 }
 
 /* Cobalt orb hugging the top-left card border */
@@ -182,6 +183,7 @@ body {
 .pt-page-orb-2 {
   position: absolute;
   border-radius: 50%;
+  opacity: 0.6;
 }
 
 .pt-page-orb-1 {
@@ -212,12 +214,16 @@ body {
   padding: 0.75rem 1.25rem;
 }
 
-/* Small outlined action inside a list row (e.g. "Set opening balance"). */
+/* Small outlined action inside a list row (e.g. "Set opening balance"). At least 28 px tall so it
+   stays an easy tap target (WCAG 2.5.8 asks for 24 px); the label never wraps. Also used on links. */
 .pt-pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  padding: 0.1rem 0.6rem 0.1rem 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.55rem;
+  white-space: nowrap;
+  text-decoration: none;
   border: 1px solid var(--color-parchment);
   border-radius: var(--radius-full);
   background: rgba(255, 255, 255, 0.7);
@@ -264,6 +270,38 @@ body {
   color: var(--color-midnight);
   outline: none;
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* One height for every text, number, date and select field (38 px, the same as the primary and
+   secondary buttons beside them), whatever the browser's own
+   control size: Safari draws native selects short and date fields tall. Selects get their own
+   chevron so that `appearance: none` (which lets Safari honour the height) keeps the affordance. */
+input.pt-glass-input:not([type='checkbox']):not([type='radio']),
+select.pt-glass-input {
+  box-sizing: border-box;
+  height: 2.375rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Safari puts the date text at the top of a fixed-height field; a full-height line centres it. */
+input.pt-glass-input[type='date'] {
+  line-height: 2.25rem;
+}
+
+input.pt-glass-input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+select.pt-glass-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232E4A67' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.875rem center !important;
+  background-size: 1rem !important;
+  cursor: pointer;
 }
 
 .pt-glass-input::placeholder {
@@ -362,6 +400,8 @@ body {
 /* Primary action button: the login button's look, sized to its content, no hover effect. */
 .pt-btn-primary {
   display: inline-flex;
+  box-sizing: border-box;
+  min-height: 2.375rem; /* the height of the fields (§4c) */
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
@@ -394,6 +434,8 @@ body {
 /* Secondary action next to a primary one (for example Clear filters). */
 .pt-btn-secondary {
   display: inline-flex;
+  box-sizing: border-box;
+  min-height: 2.375rem; /* the height of the fields (§4c) */
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
@@ -407,6 +449,15 @@ body {
   border: 1px solid var(--color-parchment);
   border-radius: var(--radius-md);
   cursor: pointer;
+}
+
+.pt-btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-cobalt);
+}
+
+.pt-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* ── F-16 report tables: amount columns stay readable down to 360 px ── */
@@ -446,6 +497,50 @@ body {
   text-align: right;
 }
 
+/* Monthly report: an amount or a month name is never split across lines, and the columns size to
+   their content. The wrapper scrolls only if amounts are too large to fit (360 px fits 99,999.99 ฿). */
+.pt-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pt-report-table--monthly {
+  table-layout: auto;
+}
+
+.pt-report-table--monthly th,
+.pt-report-table--monthly td {
+  overflow-wrap: normal;
+}
+
+.pt-report-table--monthly .pt-num {
+  white-space: nowrap;
+}
+
+.pt-month-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .pt-report-card {
+    padding: 1rem 0.625rem !important;
+  }
+
+  /* 11 px so the table also fits in the fallback fonts (system-ui, Arial, Roboto) while Inter
+     is still loading or when it cannot be loaded. Two classes, to win over the 640 px rule below. */
+  .pt-report-table.pt-report-table--monthly {
+    font-size: 0.6875rem;
+  }
+
+  .pt-month-long {
+    display: none;
+  }
+
+  .pt-month-short {
+    display: inline;
+  }
+}
+
 .pt-share-bar {
   height: 0.375rem;
   margin-top: 0.375rem;
@@ -472,6 +567,7 @@ body {
 
 /* ── F-14 history filters: panel, collapsed toggle at 360 px, active-filter chips ── */
 .pt-filter-panel {
+  border-radius: var(--radius-xl);
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
 }
@@ -569,18 +665,7 @@ body {
   font-size: 0.875rem;
 }
 
-/* ── 4g2. Header navigation (F-07) ─────────────────────────────────── */
-.pt-app-header {
-  column-gap: 1rem;
-}
-
-.pt-app-nav {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  margin-left: 1.5rem;
-}
-
+/* ── 4g2. Links with an icon ───────────────────────────────────────── */
 /* A link with an icon: only the label is underlined, never the icon. */
 .pt-icon-link {
   text-decoration: none;
@@ -589,21 +674,6 @@ body {
 .pt-icon-link > span:not(.material-symbols-outlined) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.pt-nav-link {
-  color: var(--color-parchment);
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.15rem 0.75rem;
-  border-bottom: 2px solid transparent;
-}
-
-.pt-nav-link:hover,
-.pt-nav-link.active {
-  color: var(--color-porcelain);
-  border-bottom-color: var(--color-brass);
 }
 
 /* ── 4h. Admin users table (F-02) ───────────────────────────────────── */
@@ -845,35 +915,242 @@ body {
   }
 }
 
-/* ── 4i. Responsive app header (NFR-08, 360 px) ─────────────────────── */
-@media (max-width: 480px) {
+/* ── 4i. App header and navigation (System-Level SDS §3, NFR-08) ──────
+   Desktop: one row (logo, the role's links, then the user and Log out on the right).
+   Below 1100 px: the logo and a Menu button; the button opens a panel under the bar with the
+   links, the user and Log out. The panel closes on a link, Escape or a click outside (AppShell). */
+.pt-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-porcelain);
+  color: var(--color-midnight);
+  font-weight: 600;
+}
+
+.pt-skip-link:focus {
+  left: 1rem;
+}
+
+.pt-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--color-midnight);
+  color: var(--color-porcelain);
+  box-shadow: 0 2px 8px rgba(15, 30, 51, 0.15);
+}
+
+.pt-app-header {
+  display: flex;
+  align-items: center;
+  column-gap: 1rem;
+  max-width: 1280px;
+  min-height: 3.5rem;
+  margin: 0 auto;
+  padding: 0.5rem 2rem;
+}
+
+.pt-app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.pt-app-menu {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  column-gap: 1rem;
+}
+
+.pt-app-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 1rem;
+}
+
+.pt-nav-link {
+  color: var(--color-parchment);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.35rem 0.625rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.pt-nav-link:hover,
+.pt-nav-link.active {
+  color: var(--color-porcelain);
+  border-bottom-color: var(--color-brass);
+}
+
+.pt-app-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.pt-app-user-name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pt-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-porcelain);
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pt-logout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Menu button: three bars drawn in CSS (no icon font needed), turning into an X when open. */
+.pt-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  padding: 0;
+  color: var(--color-porcelain);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.pt-menu-icon {
+  position: relative;
+  display: block;
+  width: 1.25rem;
+  height: 0.875rem;
+}
+
+.pt-menu-icon > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+}
+
+.pt-menu-icon > span:nth-child(1) { top: 0; }
+.pt-menu-icon > span:nth-child(2) { top: calc(50% - 1px); }
+.pt-menu-icon > span:nth-child(3) { top: calc(100% - 2px); }
+
+.pt-menu-toggle[aria-expanded='true'] .pt-menu-icon > span:nth-child(1) {
+  top: calc(50% - 1px);
+  transform: rotate(45deg);
+}
+
+.pt-menu-toggle[aria-expanded='true'] .pt-menu-icon > span:nth-child(2) {
+  opacity: 0;
+}
+
+.pt-menu-toggle[aria-expanded='true'] .pt-menu-icon > span:nth-child(3) {
+  top: calc(50% - 1px);
+  transform: rotate(-45deg);
+}
+
+.pt-nav-link:focus-visible,
+.pt-logout-btn:focus-visible,
+.pt-menu-toggle:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+@media (max-width: 1099px) {
   .pt-app-header {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem !important;
+    padding: 0.5rem 1rem;
   }
 
-  .pt-app-brand {
-    gap: 0.5rem !important;
+  .pt-menu-toggle {
+    display: inline-flex;
+  }
+
+  .pt-app-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100vh - 3.5rem);
+    overflow-y: auto;
+    padding: 0.5rem 1rem 1rem;
+    background-color: var(--color-midnight);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 24px rgba(15, 30, 51, 0.25);
+  }
+
+  .pt-app-menu[data-open='true'] {
+    display: flex;
   }
 
   .pt-app-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.125rem;
     margin-left: 0;
-    gap: 0.5rem;
-    flex-wrap: wrap;
   }
 
-  /* Tighter sides so the seven User links (Reports added by F-16) wrap onto no more lines than
-     the six did, keeping the header height and the Dashboard sections in view (TEST-03.6). */
+  /* Full-width rows, at least 44 px tall; the current page is marked by a bar and a tint. */
   .pt-nav-link {
-    font-size: 0.8rem;
-    padding: 0.15rem 0.375rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border-bottom: none;
+    border-left: 3px solid transparent;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .pt-nav-link:hover,
+  .pt-nav-link.active {
+    border-left-color: var(--color-brass);
+    background-color: rgba(255, 255, 255, 0.06);
   }
 
   .pt-app-user {
-    width: 100%;
     justify-content: space-between;
-    gap: 0.75rem !important;
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 }
 
