@@ -358,15 +358,7 @@ export const AdminUsersPage: React.FC = () => {
                 type="button"
                 onClick={closeConfirm}
                 disabled={isSaving}
-                style={{
-                  padding: '0.45rem 0.9rem',
-                  borderRadius: radius.md,
-                  border: `1px solid ${colors.border}`,
-                  backgroundColor: colors.porcelain,
-                  color: colors.textPrimary,
-                  fontWeight: font.weight.medium,
-                  cursor: isSaving ? 'not-allowed' : 'pointer',
-                }}
+                className="pt-btn-secondary"
               >
                 Cancel
               </button>

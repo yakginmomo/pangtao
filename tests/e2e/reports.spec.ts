@@ -180,5 +180,23 @@ test.describe('F-16 Category Summary and Monthly Report (STS)', () => {
     await expect(page.getByTestId('month-row')).toHaveCount(12);
     await expect(page.getByTestId('category-row').first().getByTestId('category-amount')).toBeVisible();
     await expectNoHorizontalOverflow(page);
+
+    // Readable: no month name or amount in the monthly table is split across lines, and the table
+    // fits its card without scrolling sideways.
+    const monthly = await page.evaluate(() => {
+      const table = document.querySelector('[data-testid="month-row"]')!.closest('table')!;
+      const split = [...table.querySelectorAll('tbody th, tbody td')]
+        .filter((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top)));
+          return lines.size > 1;
+        })
+        .map((cell) => cell.textContent);
+      const box = table.parentElement!;
+      return { split, sideways: box.scrollWidth - box.clientWidth };
+    });
+    expect(monthly.split).toEqual([]);
+    expect(monthly.sideways).toBeLessThanOrEqual(0);
   });
 });

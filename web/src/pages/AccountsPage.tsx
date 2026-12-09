@@ -18,7 +18,7 @@ const MAX_NAME_LENGTH = 60;
 const TYPE_SECTIONS: ReadonlyArray<{ type: AccountType; title: string }> = [
   { type: 'CASH', title: 'Cash' },
   { type: 'LOAN_TAKEN', title: 'Debts (Loan Taken)' },
-  { type: 'LOAN_GIVEN', title: 'Owed to me (Loan Given)' },
+  { type: 'LOAN_GIVEN', title: 'Owed to Me (Loan Given)' },
   { type: 'INCOME', title: 'Income' },
   { type: 'EXPENSE', title: 'Expense' },
 ];
@@ -142,8 +142,9 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
       className="pt-section-row"
       style={{ display: 'flex', flexDirection: 'column', gap: space[2], borderTop: `1px solid ${colors.border}` }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: space[3], flexWrap: 'wrap' }}>
-        <span style={{ flex: '1 1 10rem', minWidth: 0 }}>
+      {/* The balance always stays on the right of the name; a long name wraps instead (360 px). */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: space[3] }}>
+        <span style={{ flex: '1 1 0', minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: font.size.base, fontWeight: font.weight.medium, color: colors.textPrimary, overflowWrap: 'anywhere' }}>
             {account.name}
           </span>
@@ -180,7 +181,7 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
             <button type="submit" className="pt-btn-primary" data-testid="rename-save" disabled={!canSaveRename}>
               Save
             </button>
-            <button type="button" className="pt-pill-btn" data-testid="rename-cancel" onClick={() => setRenaming(false)}>
+            <button type="button" className="pt-btn-secondary" data-testid="rename-cancel" onClick={() => setRenaming(false)}>
               Cancel
             </button>
           </span>
@@ -206,7 +207,7 @@ const AccountRow: React.FC<{ account: Account }> = ({ account }) => {
             >
               Archive
             </button>
-            <button type="button" className="pt-pill-btn" data-testid="archive-cancel" onClick={() => setConfirmingArchive(false)}>
+            <button type="button" className="pt-btn-secondary" data-testid="archive-cancel" onClick={() => setConfirmingArchive(false)}>
               Cancel
             </button>
           </span>
@@ -299,7 +300,8 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
       onSubmit={submit}
       noValidate
       className="pt-card"
-      style={{ borderRadius: radius.xl, padding: space[5], display: 'grid', gap: space[4], marginBottom: space[6] }}
+      // Fields stop at 32rem on wide screens instead of stretching across the card.
+      style={{ borderRadius: radius.xl, padding: space[5], display: 'grid', gridTemplateColumns: 'minmax(0, 32rem)', gap: space[4], marginBottom: space[6] }}
     >
       <div>
         <label htmlFor="new-account-name" style={labelStyle}>
@@ -373,7 +375,7 @@ const NewAccountForm: React.FC<{ onCreated: () => void; onCancel: () => void }> 
         <button type="submit" className="pt-btn-primary" data-testid="new-account-submit" disabled={!valid || mutation.isPending}>
           Create account
         </button>
-        <button type="button" className="pt-pill-btn" data-testid="new-account-cancel" onClick={onCancel}>
+        <button type="button" className="pt-btn-secondary" data-testid="new-account-cancel" onClick={onCancel}>
           Cancel
         </button>
       </span>

@@ -17,16 +17,6 @@ interface VoidTransactionDialogProps {
   onConflict: (message: string) => void;
 }
 
-const secondaryButton: React.CSSProperties = {
-  padding: '0.45rem 0.9rem',
-  borderRadius: radius.md,
-  border: `1px solid ${colors.border}`,
-  backgroundColor: colors.porcelain,
-  color: colors.textPrimary,
-  fontWeight: font.weight.medium,
-  cursor: 'pointer',
-};
-
 /**
  * f-13 §1 step 3: confirm, then void. Every ledger query is refreshed afterwards (§2.2), a
  * conflict (already voided, or gone) closes the dialog and reloads the transaction, and an
@@ -97,7 +87,7 @@ export const VoidTransactionDialog: React.FC<VoidTransactionDialogProps> = ({ tr
         <h3 id="void-title" style={{ marginTop: 0, marginBottom: space[2], fontSize: font.size.lg, color: colors.textPrimary }}>
           Void transaction
         </h3>
-        <p id="void-text" style={{ marginTop: 0, color: colors.textSecondary, overflowWrap: 'anywhere' }}>
+        <p id="void-text" style={{ marginTop: 0, marginBottom: space[5], color: colors.textSecondary, overflowWrap: 'anywhere' }}>
           Void this {KIND_LABEL[transaction.kind]} of {formatSatang(transaction.totalAmount)} on {formatCalendarDate(transaction.txnDate)}? It will
           stay in history but no longer count in balances or summaries. This cannot be undone.
         </p>
@@ -107,7 +97,7 @@ export const VoidTransactionDialog: React.FC<VoidTransactionDialogProps> = ({ tr
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: space[2], flexWrap: 'wrap' }}>
-          <button type="button" data-testid="void-cancel" onClick={onClose} disabled={saving} style={secondaryButton}>
+          <button type="button" data-testid="void-cancel" onClick={onClose} disabled={saving} className="pt-btn-secondary">
             Cancel
           </button>
           <button

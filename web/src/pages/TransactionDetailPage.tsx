@@ -78,7 +78,8 @@ export const TransactionDetailPage: React.FC = () => {
 
   return (
     <AppShell>
-      <div>
+      {/* The same 760 px column as New and Edit transaction. */}
+      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
         <Link
           to="/transactions"
           className="pt-icon-link"

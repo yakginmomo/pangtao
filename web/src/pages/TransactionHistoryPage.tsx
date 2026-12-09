@@ -308,26 +308,30 @@ export const TransactionHistoryPage: React.FC = () => {
                   ))}
                 </select>
               </label>
-              <button
-                type="button"
-                data-testid="history-prev"
-                disabled={offset === 0}
-                onClick={() => setOffset(Math.max(0, offset - limit))}
-                style={{ ...pagerButton, opacity: offset === 0 ? 0.5 : 1 }}
-              >
-                <Icon name="chevron_left" size={1.125} />
-                Previous
-              </button>
-              <button
-                type="button"
-                data-testid="history-next"
-                disabled={lastShown >= page.total}
-                onClick={() => setOffset(offset + limit)}
-                style={{ ...pagerButton, opacity: lastShown >= page.total ? 0.5 : 1 }}
-              >
-                Next
-                <Icon name="chevron_right" size={1.125} />
-              </button>
+              {/* Previous and Next stay together when the controls wrap on a phone (and split only if
+                  they cannot fit side by side, e.g. before the icon font has loaded). */}
+              <span style={{ display: 'flex', gap: space[2], flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="history-prev"
+                  disabled={offset === 0}
+                  onClick={() => setOffset(Math.max(0, offset - limit))}
+                  style={{ ...pagerButton, opacity: offset === 0 ? 0.5 : 1 }}
+                >
+                  <Icon name="chevron_left" size={1.125} />
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  data-testid="history-next"
+                  disabled={lastShown >= page.total}
+                  onClick={() => setOffset(offset + limit)}
+                  style={{ ...pagerButton, opacity: lastShown >= page.total ? 0.5 : 1 }}
+                >
+                  Next
+                  <Icon name="chevron_right" size={1.125} />
+                </button>
+              </span>
             </div>
           </nav>
         )}
