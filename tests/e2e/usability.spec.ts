@@ -503,6 +503,33 @@ test.describe('F-18 NFR-08 usability sweep and failure handling (STS)', () => {
     expect(await prisma.transaction.count({ where: { userId: aliceId, memo: 'F-18 retry' } })).toBe(1);
   });
 
+  test('TEST-18.5 (AC-18.5): Login whose request answers 500 shows the error banner, keeps the input, and logging in again works', async ({
+    page,
+  }) => {
+    let failed = false;
+    await page.route(/\/api\/v1\/auth\/login$/, async (route) => {
+      if (!failed) {
+        failed = true;
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected internal error occurred. Please contact support.' } }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto('/login');
+    await page.fill('#email', 'alice@example.test');
+    await page.fill('#password', SEED_PASSWORD!);
+    await page.click('button[type="submit"]');
+    await expect(page.getByRole('alert')).toContainText('An unexpected internal error occurred');
+    await expect(page.locator('#email')).toHaveValue('alice@example.test');
+    await expect(page.locator('#password')).toHaveValue(SEED_PASSWORD!);
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/$/);
+  });
+
   test('TEST-18.5 (AC-18.5): a double click on Save sends one request and saves one Payment', async ({ page }) => {
     await login(page, 'alice@example.test');
     const before = await prisma.transaction.count({ where: { userId: aliceId } });
