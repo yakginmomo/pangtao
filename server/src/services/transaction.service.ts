@@ -1,7 +1,8 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { satangToJson } from '../utils/money.util.js';
+import { escapeLikePattern } from '../utils/like.util.js';
 import { checkTransactionVersion, RuleAccount, SavedVersion } from './allocation.rules.js';
 import type {
   CreateTransactionBodyDto,
@@ -147,6 +148,93 @@ function toHistoryView(row: HistoryRow): TransactionHistoryView {
 }
 
 type Tx = Prisma.TransactionClient;
+
+/** The F-14 filters `buildHistoryWhere` reads (f-14 §1, f-15 §2.1). Amounts are integer satang. */
+export interface HistoryFilters {
+  favorite?: boolean;
+  from?: string;
+  to?: string;
+  accountId?: string;
+  categoryId?: string;
+  q?: string;
+  minAmount?: bigint;
+  maxAmount?: bigint;
+}
+
+/**
+ * f-14 §2.1: the one WHERE clause (over `transactions t`) shared by the history count and page.
+ * It always starts with `t.user_id` (BR-01) and ANDs every filter that is set. Line filters are
+ * `EXISTS` sub-queries on `allocation_lines` joined on `transaction_id` and `user_id`, so a
+ * transaction with several matching lines is still one row. Text is matched with ILIKE and
+ * `%`, `_` and `\` escaped (Q-8).
+ */
+export function buildHistoryWhere(userId: string, filters: HistoryFilters): Prisma.Sql {
+  const lineExists = (condition: Prisma.Sql) => Prisma.sql`EXISTS (
+    SELECT 1 FROM allocation_lines l
+    WHERE l.transaction_id = t.id AND l.user_id = t.user_id AND ${condition})`;
+
+  const conditions: Prisma.Sql[] = [Prisma.sql`t.user_id = ${userId}::uuid`];
+  if (filters.favorite !== undefined) {
+    conditions.push(Prisma.sql`t.is_favorite = ${filters.favorite}`);
+  }
+  if (filters.from !== undefined) {
+    conditions.push(Prisma.sql`t.txn_date >= ${filters.from}::date`);
+  }
+  if (filters.to !== undefined) {
+    conditions.push(Prisma.sql`t.txn_date <= ${filters.to}::date`);
+  }
+  if (filters.accountId !== undefined) {
+    // Q-7: the source account or any line target.
+    conditions.push(Prisma.sql`(t.account_id = ${filters.accountId}::uuid
+      OR ${lineExists(Prisma.sql`l.target_account_id = ${filters.accountId}::uuid`)})`);
+  }
+  if (filters.categoryId !== undefined) {
+    conditions.push(lineExists(Prisma.sql`l.target_account_id = ${filters.categoryId}::uuid`));
+  }
+  if (filters.q !== undefined) {
+    const pattern = `%${escapeLikePattern(filters.q)}%`;
+    // `'\\'` in this template is the one-character SQL literal '\' (standard_conforming_strings).
+    conditions.push(Prisma.sql`(t.memo ILIKE ${pattern} ESCAPE '\\'
+      OR ${lineExists(Prisma.sql`l.note ILIKE ${pattern} ESCAPE '\\'`)})`);
+  }
+  if (filters.minAmount !== undefined) {
+    conditions.push(Prisma.sql`t.total_amount >= ${filters.minAmount}`);
+  }
+  if (filters.maxAmount !== undefined) {
+    conditions.push(Prisma.sql`t.total_amount <= ${filters.maxAmount}`);
+  }
+  return Prisma.join(conditions, ' AND ');
+}
+
+const CATEGORY_TYPES: ReadonlySet<string> = new Set(['INCOME', 'EXPENSE']);
+
+/**
+ * f-14 §1 (Q-7): a filter account must be the caller's (else 404, BR-01; never revealing that
+ * another user's id exists) and of the right kind: Cash or Loan for `accountId`, Income or
+ * Expense for `categoryId` (else 400 on that parameter). Archived accounts are allowed (BR-14).
+ */
+async function checkFilterAccount(
+  tx: Tx,
+  userId: string,
+  id: string,
+  field: 'accountId' | 'categoryId'
+): Promise<void> {
+  const account = await tx.account.findFirst({ where: { id, userId }, select: { type: true } });
+  if (!account) {
+    throw new AppError(404, 'NOT_FOUND', 'Account not found');
+  }
+  const isCategory = CATEGORY_TYPES.has(account.type);
+  if (field === 'accountId' && isCategory) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid input payload', [
+      { field, issue: 'use categoryId for income and expense accounts' },
+    ]);
+  }
+  if (field === 'categoryId' && !isCategory) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid input payload', [
+      { field, issue: 'use accountId for cash and loan accounts' },
+    ]);
+  }
+}
 
 /** A Payment or Receipt body as create and edit both carry it. */
 type VersionBody = Pick<CreateTransactionBodyDto, 'accountId' | 'txnDate' | 'totalAmount' | 'lines'>;
@@ -423,31 +511,46 @@ export class TransactionService {
   }
 
   /**
-   * FR-17 / BR-01: one page of the user's history, newest first (`txn_date DESC, created_at
+   * FR-17, FR-18 / BR-01: one page of the user's history, newest first (`txn_date DESC, created_at
    * DESC`, served by `transactions_user_id_txn_date_created_at_idx`), with `id DESC` as a final
    * tie-break so offset pages never repeat or skip rows that share a date and creation time.
-   * Voided rows are included with `voidedAt` set and keep their place (BR-12, f-07 1.2). Count
-   * and page are read from one REPEATABLE READ snapshot so `total` matches the page.
+   * Voided rows are included with `voidedAt` set and keep their place (BR-12, f-07 1.2). The F-14
+   * filter accounts are checked, and the count and page are read, in one REPEATABLE READ snapshot,
+   * both from the same `buildHistoryWhere`, so `total` always matches the page.
    */
   async listTransactions(userId: string, query: ListTransactionsQueryDto): Promise<TransactionHistoryPage> {
-    const where: Prisma.TransactionWhereInput = {
-      userId,
-      ...(query.favorite !== undefined ? { isFavorite: query.favorite } : {}),
-    };
-    const [total, rows] = await prisma.$transaction(
-      [
-        prisma.transaction.count({ where }),
-        prisma.transaction.findMany({
-          where,
-          orderBy: [{ txnDate: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
-          skip: query.offset,
-          take: query.limit,
+    return prisma.$transaction(
+      async (tx) => {
+        if (query.accountId !== undefined) {
+          await checkFilterAccount(tx, userId, query.accountId, 'accountId');
+        }
+        if (query.categoryId !== undefined) {
+          await checkFilterAccount(tx, userId, query.categoryId, 'categoryId');
+        }
+
+        const where = buildHistoryWhere(userId, query);
+        const [{ total }] = await tx.$queryRaw<Array<{ total: bigint }>>`
+          SELECT COUNT(*) AS total FROM transactions t WHERE ${where}`;
+        const page = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT t.id FROM transactions t WHERE ${where}
+          ORDER BY t.txn_date DESC, t.created_at DESC, t.id DESC
+          LIMIT ${query.limit} OFFSET ${query.offset}`;
+
+        const ids = page.map((row) => row.id);
+        const rows = await tx.transaction.findMany({
+          where: { userId, id: { in: ids } },
           select: HISTORY_SELECT,
-        }),
-      ],
+        });
+        const byId = new Map(rows.map((row) => [row.id, row]));
+        const items = ids.flatMap((id) => {
+          const row = byId.get(id);
+          return row ? [toHistoryView(row)] : [];
+        });
+        // A row count, not money: COUNT(*) comes back as BigInt.
+        return { items, total: Number(total), limit: query.limit, offset: query.offset };
+      },
       { isolationLevel: 'RepeatableRead' }
     );
-    return { items: rows.map(toHistoryView), total, limit: query.limit, offset: query.offset };
   }
 
   /**

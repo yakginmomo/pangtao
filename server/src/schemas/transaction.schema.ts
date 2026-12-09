@@ -45,9 +45,29 @@ export const UpdateTransactionBodySchema = TransactionFieldsSchema.strict();
 
 export type UpdateTransactionBodyDto = z.infer<typeof UpdateTransactionBodySchema>;
 
+/** A query parameter given once; a repeated parameter arrives as an array and is 400 (f-07 1.4). */
+const singleQueryString = (field: string) =>
+  z.string({ invalid_type_error: `${field} must be given once` });
+
+const FilterDateSchema = (field: string) =>
+  singleQueryString(field).refine(isRealCalendarDate, {
+    message: `${field} must be a valid calendar date in YYYY-MM-DD format`,
+  });
+
+const FilterIdSchema = (field: string) => singleQueryString(field).uuid({ message: `${field} must be a valid UUID` });
+
+/** f-14 §1: integer satang 0–10,000,000,000, parsed to BigInt (never a float; S3-D7). */
+const FilterSatangSchema = (field: string) =>
+  singleQueryString(field)
+    .regex(/^\d+$/, { message: `${field} must be a non-negative integer number of satang` })
+    .transform((value) => BigInt(value))
+    .refine((value) => value <= 10_000_000_000n, { message: `${field} must be at most 100,000,000.00 THB` });
+
 /**
- * GET /api/v1/transactions?limit&offset&favorite (f-07 1.4, f-15 §2.1): limit 1–100 (default 50),
- * offset ≥ 0, optional favorite (`true` or `false`); unknown, repeated or empty params are 400.
+ * GET /api/v1/transactions (f-07 1.4, f-15 §2.1, f-14 §1): limit 1–100 (default 50), offset ≥ 0,
+ * and the optional filters favorite, from, to, accountId, categoryId, q, minAmount and maxAmount.
+ * Unknown, repeated or empty params are 400. `from > to` is reported on `from` and
+ * `minAmount > maxAmount` on `minAmount`. Ownership and account type are checked in the service.
  */
 export const ListTransactionsQuerySchema = PaginationQuerySchema.extend({
   favorite: z
@@ -56,7 +76,31 @@ export const ListTransactionsQuerySchema = PaginationQuerySchema.extend({
     })
     .transform((value) => value === 'true')
     .optional(),
-}).strict();
+  from: FilterDateSchema('from').optional(),
+  to: FilterDateSchema('to').optional(),
+  accountId: FilterIdSchema('accountId').optional(),
+  categoryId: FilterIdSchema('categoryId').optional(),
+  q: singleQueryString('q')
+    .trim()
+    .min(1, { message: 'q must not be empty' })
+    .max(100, { message: 'q must be at most 100 characters' })
+    .optional(),
+  minAmount: FilterSatangSchema('minAmount').optional(),
+  maxAmount: FilterSatangSchema('maxAmount').optional(),
+})
+  .strict()
+  .superRefine((query, ctx) => {
+    if (query.from !== undefined && query.to !== undefined && query.from > query.to) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['from'], message: 'from must not be later than to' });
+    }
+    if (query.minAmount !== undefined && query.maxAmount !== undefined && query.minAmount > query.maxAmount) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['minAmount'],
+        message: 'minAmount must not be greater than maxAmount',
+      });
+    }
+  });
 
 export type ListTransactionsQueryDto = z.infer<typeof ListTransactionsQuerySchema>;
 

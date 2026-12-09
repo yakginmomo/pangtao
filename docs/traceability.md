@@ -25,7 +25,7 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-15 | F-11 | 2 | AC-11.1–11.8 / TEST-11.1–11.8 (F-11 1.0) · U, A, E |
 | FR-16 | F-13 | 2 | AC-13.1–13.10 / TEST-13.1–13.10 (F-13 1.1) · U, A, E |
 | FR-17 | F-07 | 1 | AC-07.x / TEST-07.x · A, E |
-| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, planned) · U, A, E |
+| FR-18 | F-14 | 3 | AC-14.1–14.9 / TEST-14.1–14.9 (F-14 1.0, implemented on `feature/F-14-search-filter`, §5) · U, A, E |
 | FR-19 | F-15 | 3 | AC-15.1–15.5, 15.9 / TEST-15.1–15.5, 15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | FR-20 | F-15 | 3 | AC-15.6–15.9 / TEST-15.6–15.9 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | FR-21 | F-10 | 2 | AC-10.8, 10.9 / TEST-10.8, 10.9 (F-10 1.0) · A, E |
@@ -334,6 +334,34 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 **Status:** **accepted** (updated 27 Nov 2026, Issue #78). F-13 merged into `sprint-2-staging` by PR #70 (`a05a0fb`) and released to `main` in PR #71 (`0d66ae2`, tag `v0.2.0`), deployed as `pangtao-00011-28l`. The deploy run [45890385872](https://github.com/yakginmomo/pangtao/actions/runs/45890385872) on `0d66ae2` passed: 198 unit and API tests and 32 E2E tests, 0 failed, 0 skipped. **Accepted** on 27 Nov 2026: the Sprint 2 journey post-deploy checks PD2-8 to PD2-16 passed on `pangtao-00011-28l` (re-runs and deviations in the [release record](sprints/sprint-2/release-v0.2.0.md) §2.2–§2.3). Earlier status text is in git history.
 
 ## 5. Sprint 3 verification results
+
+### F-14 Search and filter history (contract 1.0, Issue #74)
+
+**Tested version:** branch `feature/F-14-search-filter` from `sprint-3-staging` (`b26051c`). Failing-test commit `f989915`; implementation commit `0e26df9`; review-defect failing-test commit `7792656` and fix commit `04e76b8`. `npm run verify` on `04e76b8`: lint and both type-checks clean, 230 unit and API tests passed, 0 failed, 0 skipped (27 files), service-layer line coverage 98.63%, build succeeded, 41 E2E tests passed, 0 failed, 0 skipped. (On `0e26df9`, before the review: 227 unit and API, 38 E2E, 0 failed, 0 skipped.) CI runs on the PR.
+
+**Failing-first.** At `f989915`, on the pre-change code, all eight API tests in `tests/api/search-filter.api.test.ts` failed: `TEST-14.1` to `14.6` received 400 instead of 200 (the strict F-15 schema rejected the new parameters as unknown), `TEST-14.7` received `Unknown field: from` instead of a validation of `from`, and `TEST-14.8` received 400 instead of 404. In `tests/unit/search-filter.test.ts`, `TEST-14.4` U failed on `escapeLikePattern` (a stub returning its input) and the schema case accepting every filter failed; the thirteen `TEST-14.7` U parameter cases already passed, because the strict schema rejected those parameters as unknown. All three `TEST-14.9` E2E tests in `tests/e2e/search-filter.spec.ts` failed (no filter panel).
+
+**Existing tests changed.** None changed. The F-07 index test in `tests/api/transaction-history.api.test.ts` gains, in `0e26df9`, an `EXPLAIN` of a filtered page built by `buildHistoryWhere` (date range, account, text and amount range) that still starts from `transactions_user_id_txn_date_created_at_idx` (f-14 §5). A category filter that matches only a few lines is planned from `allocation_lines` instead, which is cheaper; F-18 times both against NFR-07. The NFR-02 route list is unchanged (no new route).
+
+| AC | TEST | Level | Test file | Result |
+|---|---|---|---|---|
+| AC-14.1 | TEST-14.1 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.2 | TEST-14.2 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.3 | TEST-14.3 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.4 | TEST-14.4 | U, A | `tests/unit/search-filter.test.ts`, `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.5 | TEST-14.5 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.6 | TEST-14.6 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.7 | TEST-14.7 | U, A | `tests/unit/search-filter.test.ts`, `tests/api/search-filter.api.test.ts` | PASS; API failing-first `f989915` |
+| AC-14.8 | TEST-14.8 | A | `tests/api/search-filter.api.test.ts` | PASS; failing-first `f989915` |
+| AC-14.9 | TEST-14.9 | U, E | `tests/unit/history-filters.test.ts`, `tests/e2e/search-filter.spec.ts` | PASS locally; failing-first `f989915`, review defects `7792656` |
+
+**Review defects (PR #86, changes requested by the reviewer).** Fixed failing-first: RED `7792656`, GREEN `04e76b8`. At `7792656`, the three unit tests in `tests/unit/history-filters.test.ts` and three new `TEST-14.9` E2E tests failed on assertions, and the three earlier `TEST-14.9` E2E tests still passed:
+- A URL amount of 17 or more digits made the chip formatter throw (`formatSatang` needs a safe integer), which blanked the page. Chips now format URL amounts with BigInt, and the inline error says the amount is above the maximum.
+- A 404 dropped both `accountId` and `categoryId`. Only the filter account whose id is not in the User's accounts is now cleared (f-14 §2.2 "clears that filter"). The E2E test stopped at this URL check at `7792656`, so its reload step, which checks that the notice does not return, ran only from `04e76b8`.
+- `favorite=false` had no chip, so the page did not count it as filtered.
+- An error loading the accounts left the filter selects silently empty. A banner with Retry now shows.
+
+**Status:** **implemented** (9 Dec 2026). Becomes **tested** when merged into `sprint-3-staging` with CI green on the recorded commit.
 
 ### F-15 Favorites and duplicate (contract 1.0, Issue #73)
 
