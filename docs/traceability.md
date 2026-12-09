@@ -418,7 +418,7 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 ### F-17 Administrator creates a user (contract 1.0, Issue #75)
 
-**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`; preflight review fixes RED `95d464c`, GREEN `1e8991e`. `npm run verify` on `1e8991e`: lint and both type-checks clean, 250 unit and API tests passed, 0 failed, 0 skipped (29 files), service-layer line coverage 98.41%, build succeeded, 45 E2E tests passed, 0 failed, 0 skipped. CI runs on the PR.
+**Tested version:** branch `feature/F-17-admin-create-user` from `sprint-3-staging` (`aa5230a`). Failing-test commit `447a2d2`; implementation commit `dd57d18`; preflight review fixes RED `95d464c`, GREEN `1e8991e`; merge of `sprint-3-staging` (`4f00076`, with F-16) as `2926e7c`. `npm run verify` on `2926e7c`: lint and both type-checks clean, 260 unit and API tests passed, 0 failed, 0 skipped (31 files), service-layer line coverage 98.54%, build succeeded, 48 E2E tests passed, 0 failed, 0 skipped. CI runs on PR #88.
 
 **Failing-first.** At `447a2d2`, on the pre-change code:
 - All six API tests in `tests/api/admin-create-user.api.test.ts` failed: `POST /admin/users` did not exist, so each request returned 404 instead of 201, 400 or 403.
