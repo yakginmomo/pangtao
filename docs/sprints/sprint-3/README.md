@@ -16,13 +16,13 @@ The Deliverable 2 checkpoint (29 November) needs the contracts for all five feat
 
 | ID | Feature | Issue | Contract document | Linked requirements | Depends on | Owner |
 |---|---|---|---|---|---|---|
-| **F-14** | Search and filter history | #74 | [f-14-search-filter.md](f-14-search-filter.md) | FR-18; BR-01, 02, 12; NFR-02, 07, 08 | F-07 | Chawin |
+| **F-14** | Search and filter history | #74 | [f-14-search-filter.md](f-14-search-filter.md) | FR-18; BR-01, 02, 12; NFR-02, 07, 08 | F-07 | Supichaya |
 | **F-15** | Favorites and duplicate | #73 | [f-15-favorites-duplicate.md](f-15-favorites-duplicate.md) | FR-19, 20; BR-01, 02, 12, 15 (and the create-time rules BR-04–07, 10, 14, 16 on the copy); NFR-02, 08 | F-07 (F-05, F-06 form) | Chawin |
-| **F-16** | Category summary and monthly report | #76 | [f-16-category-monthly-report.md](f-16-category-monthly-report.md) | FR-23, 24; BR-01, 02, 08, 09, 12; NFR-02, 03, 07, 08 | F-08 | Chawin |
-| **F-17** | Administrator creates a user | #75 | [f-17-admin-create-user.md](f-17-admin-create-user.md) | FR-07; BR-02; NFR-01, 02, 04, 08, 10 | F-02 | Supichaya |
+| **F-16** | Category summary and monthly report | #76 | [f-16-category-monthly-report.md](f-16-category-monthly-report.md) | FR-23, 24; BR-01, 02, 08, 09, 12; NFR-02, 03, 07, 08 | F-08 | Supichaya |
+| **F-17** | Administrator creates a user | #75 | [f-17-admin-create-user.md](f-17-admin-create-user.md) | FR-07; BR-02; NFR-01, 02, 04, 08, 10 | F-02 | Chawin |
 | **F-18** | Product hardening | #77 | [f-18-hardening.md](f-18-hardening.md) | NFR-07, 08; regression of NFR-02, 03, 04 | all | Both (performance: Chawin; usability and failure handling: Supichaya) |
 
-Supichaya writes the Sprint 3 contracts and Chawin reviews them (Sprint 2 README §1.1). The owners above are a proposal for that review; the owner drives the implementation and the other student reviews the PR. All five contracts are merged before the first failing test of any Sprint 3 feature. Issue numbers are filled in when the Issues are opened, before the first branch.
+Supichaya writes the Sprint 3 contracts and Chawin reviews them (Sprint 2 README §1.1). The owners above follow the GitHub Issue assignees (aligned on 9 December 2026); the owner drives the implementation and the other student reviews the PR. All five contracts are merged before the first failing test of any Sprint 3 feature. Issue numbers are filled in when the Issues are opened, before the first branch.
 
 **Not in Sprint 3:** everything SRS §3 lists as out of scope; an audit trail of edits (Sprint 2 Q-6); a forced password change or password reset for a user created by F-17 (Q-15).
 
@@ -134,10 +134,10 @@ This section fixes the order and the dependencies, not dates. The only dates are
 | Order | Work | Owner | Depends on | Release |
 |---|---|---|---|---|
 | 0 | This README and contracts F-14 1.0 to F-18 1.0; create `sprint-3-staging` from `main` | Supichaya (review: Chawin) | — | — |
-| 1 | F-15 favorites and duplicate (smallest; column exists; owns the `favorite` parameter) | Supichaya | contracts merged | checkpoint candidate |
-| 1 | F-14 search and filter | Chawin | F-15 (shared query schema) | checkpoint candidate, or `v1.0.0` |
-| 2 | F-17 administrator creates a user | Supichaya | contracts merged | `v1.0.0` |
-| 2 | F-16 category summary and monthly report | Chawin | contracts merged | `v1.0.0` |
+| 1 | F-15 favorites and duplicate (smallest; column exists; owns the `favorite` parameter) | Chawin | contracts merged | checkpoint candidate |
+| 1 | F-14 search and filter | Supichaya | F-15 (shared query schema) | checkpoint candidate, or `v1.0.0` |
+| 2 | F-17 administrator creates a user | Chawin | contracts merged | `v1.0.0` |
+| 2 | F-16 category summary and monthly report | Supichaya | contracts merged | `v1.0.0` |
 | 3 | F-18 hardening: NFR-07 timing, NFR-08 checklist and E2E, failure handling, regression | Both | F-14 to F-17 merged | `v1.0.0` |
 | 4 | Release PR → `main`, tag `v1.0.0`, deploy, post-deploy checks of §3, UAT re-test, final video | Both | F-18 | `v1.0.0` |
 
@@ -192,9 +192,9 @@ A feature is reported at the lowest status any of its ACs has reached; an unexec
 | Feature or defect | Current status | Remaining action | Owner and target |
 |---|---|---|---|
 | **F-15** Favorites and duplicate (#73) | **accepted**: 9 of 9 ACs pass; PR #81 (`49018bc`), RED `1764d74`, GREEN `84d41bd`/`fee71b1`; released in `v0.3.0` (`b023708`, release PR #84), deploy run [45948980771](https://github.com/yakginmomo/pangtao/actions/runs/45948980771): 204 unit and API tests, 35 E2E, 0 failed, 0 skipped; revision `pangtao-00012-29s`; post-deploy checks PD3-1 to PD3-11 passed on 27 Nov ([release-v0.3.0.md](release-v0.3.0.md)) | Close #73; multi-line duplicate and the full journey re-run on a reset ledger at `v1.0.0` | Chawin (review: Supichaya) · done 27 Nov |
-| **F-14** Search and filter (#74) | **tested**: 9 of 9 ACs pass; PR #86 merged as `aa5230a`, CI passed on `d79481c`; RED `f989915`, GREEN `0e26df9`; review defects RED `7792656`, GREEN `04e76b8`; `npm run verify` on `04e76b8`: 230 unit and API tests, 41 E2E, 0 failed, 0 skipped (traceability §5) | Release in `v1.0.0` with the journey step 3 post-deploy check; close #74 after it | Chawin · before 13 Dec |
-| **F-17** Administrator creates a user (#75) | planned (contract 1.0 merged, PR #72); 0 of 7 ACs | Issue; RED tests; `POST /admin/users`, `EMAIL_EXISTS`, Create user dialog; merge | Supichaya · before 13 Dec |
-| **F-16** Category summary and monthly report (#76) | **implemented**: 8 of 8 ACs pass on `feature/F-16-category-monthly-report`; RED `dc7affc`, GREEN `a9fc31e`, mobile-header fix `3c1fa90`; `npm run verify` on `3c1fa90`: 240 unit and API tests, 44 E2E, 0 failed, 0 skipped (traceability §5) | Review and merge the PR into `sprint-3-staging`; CI; release in `v1.0.0` with the journey step 4 post-deploy check | Chawin · before 13 Dec |
+| **F-14** Search and filter (#74) | **tested**: 9 of 9 ACs pass; PR #86 merged as `aa5230a`, CI passed on `d79481c`; RED `f989915`, GREEN `0e26df9`; review defects RED `7792656`, GREEN `04e76b8`; `npm run verify` on `04e76b8`: 230 unit and API tests, 41 E2E, 0 failed, 0 skipped (traceability §5) | Release in `v1.0.0` with the journey step 3 post-deploy check; close #74 after it | Supichaya (review: Chawin) · before 13 Dec |
+| **F-17** Administrator creates a user (#75) | planned (contract 1.0 merged, PR #72); 0 of 7 ACs | Issue; RED tests; `POST /admin/users`, `EMAIL_EXISTS`, Create user dialog; merge | Chawin (review: Supichaya) · before 13 Dec |
+| **F-16** Category summary and monthly report (#76) | **implemented**: 8 of 8 ACs pass on `feature/F-16-category-monthly-report`; RED `dc7affc`, GREEN `a9fc31e`, mobile-header fix `3c1fa90`; `npm run verify` on `3c1fa90`: 240 unit and API tests, 44 E2E, 0 failed, 0 skipped (traceability §5) | Review and merge the PR into `sprint-3-staging`; CI; release in `v1.0.0` with the journey step 4 post-deploy check | Supichaya (review: Chawin) · before 13 Dec |
 | **F-18** Product hardening (#77) | planned (contract 1.0 merged, PR #72); 0 of 6 ACs | Timing script and performance ledger; NFR-08 checklist and E2E sweep; failure-handling checks; defects fixed failing-first; regression on the release commit | Chawin (NFR-07), Supichaya (NFR-08, failure handling) · before 13 Dec |
 | Sprint 2 release record (#78) | **accepted**: tag `v0.2.0` on `0d66ae2` (PR #71), revision `pangtao-00011-28l`, Sprint 2 journey PD2-1 to PD2-16 passed on 27 Nov; F-09 to F-13 accepted; Issues #57 to #61 closed. Record and evidence: [release-v0.2.0.md](../sprint-2/release-v0.2.0.md), merged in PR #82 (`2c8bd62`) | Close #78 | Supichaya (review: Chawin) · by 29 Nov |
 | L7-01 date picker window (#62) | **closed**: fixed (`90433ca` RED, `ba75d86` GREEN, PR #65), released in `v0.2.0`, Issue #62 closed after the Sprint 2 post-deploy checks | None (Lab 7 readiness entry updated in PR #82) | — |
@@ -207,5 +207,6 @@ A feature is reported at the lowest status any of its ACs has reached; an unexec
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 27 Nov 2026 | Initial Sprint 3 scope, shared decisions (S3-D1 to S3-D7), answers to Q-7 to Q-16, API overview, the new error code `EMAIL_EXISTS`, demonstration journey, build order (order and dependencies, no internal dates), DoD, shared test fixtures and the remaining-work table, with contracts F-14 1.0 to F-18 1.0, all before implementation. F-07 is revised to 1.4 (§2.6; Sprint 1 README §5). plan.md §1 is revised to match: the 29 Nov checkpoint needs F-15 only, with F-14 after it (it previously listed F-14 and F-15 both implemented). Pending review by Chawin. |
+| 1.0 (owners) | 9 Dec 2026 | Feature owners in §1.1, §4 and §7.2 aligned with the GitHub Issue assignees: F-14 (#74) and F-16 (#76) Supichaya, F-15 (#73) and F-17 (#75) Chawin; F-18 (#77) stays split by area. Each PR is reviewed by the other student. Owners only: no contract, rule, AC or test changes, so the contracts stay at 1.0. |
 
 F-14 to F-18 are at version 1.0. Later revisions are recorded in this table and in the repository git history.
