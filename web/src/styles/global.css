@@ -526,13 +526,10 @@ select.pt-glass-input {
     padding: 1rem 0.625rem !important;
   }
 
-  .pt-report-table--monthly {
-    font-size: 0.75rem;
-  }
-
-  .pt-report-table--monthly th,
-  .pt-report-table--monthly td {
-    padding: 0.45rem 0.0625rem 0.45rem 0.125rem;
+  /* 11 px so the table also fits in the fallback fonts (system-ui, Arial, Roboto) while Inter
+     is still loading or when it cannot be loaded. Two classes, to win over the 640 px rule below. */
+  .pt-report-table.pt-report-table--monthly {
+    font-size: 0.6875rem;
   }
 
   .pt-month-long {
