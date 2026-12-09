@@ -11,7 +11,7 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-01 | F-01 | 1 | AC-01.x / TEST-01.x · A, E |
 | FR-02 | F-01 | 1 | AC-01.x / TEST-01.x · A, E |
 | FR-03 | F-01 | 1 | AC-01.x / TEST-01.x · A |
-| FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6, 17.5 · A |
+| FR-04 | F-01; F-09 to F-13 (new routes); F-14 to F-17 | 1, 2, 3 | AC-01.x / TEST-01.x · A (role and ownership); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6, 17.5 · A |
 | FR-05 | F-02 | 1 | AC-02.x / TEST-02.x · A |
 | FR-06 | F-02 | 1 | AC-02.x / TEST-02.x · A, E |
 | FR-07 | F-17 | 3 | AC-17.1–17.7 / TEST-17.1–17.7 (F-17 1.0, tested on `sprint-3-staging`, PR #88, §5) · U, A, E |
@@ -33,30 +33,30 @@ AC and test IDs follow the convention AC-NN.k and TEST-NN.k, where NN is the fea
 | FR-23 | F-16 | 3 | AC-16.1–16.3, 16.5–16.8 / TEST-16.1–16.3, 16.5–16.8 (F-16 1.0, tested on `sprint-3-staging`, PR #87, §5) · U, A, E |
 | FR-24 | F-16 | 3 | AC-16.4–16.8 / TEST-16.4–16.8 (F-16 1.0, tested on `sprint-3-staging`, PR #87, §5) · U, A, E |
 | FR-25 | F-07 | 1 | AC-07.3 / TEST-07.3 · A; detail screen checked end to end |
-| BR-01 | F-01 (all routes), F-03, F-07, F-08; F-09 to F-13; F-14 to F-16 | 1, 2, 3 | AC-01.x, 03.x, 07.x, 08.x · A (cross-user access); AC-01.9 verified by TEST-07.4 (f-01 v1.1); Sprint 2: AC-09.3 (names unique per user), 09.8, 10.6, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 · A |
-| BR-02 | F-01 (all routes), F-02, F-03, F-07, F-08; F-09 to F-13; F-14 to F-17 | 1, 2, 3 | AC-01.x, 02.x, 03.x, 07.x, 08.x · A (admin denied financial data); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): AC-14.8, 15.5, 16.6 (Administrator 403), AC-17.1, 17.2 (new user has no financial records created by the Administrator) · A |
+| BR-01 | F-01 (all routes), F-03, F-07, F-08; F-09 to F-13; F-14 to F-16 | 1, 2, 3 | AC-01.x, 03.x, 07.x, 08.x · A (cross-user access); AC-01.9 verified by TEST-07.4 (f-01 v1.1); Sprint 2: AC-09.3 (names unique per user), 09.8, 10.6, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6 · A |
+| BR-02 | F-01 (all routes), F-02, F-03, F-07, F-08; F-09 to F-13; F-14 to F-17 | 1, 2, 3 | AC-01.x, 02.x, 03.x, 07.x, 08.x · A (admin denied financial data); Sprint 2: AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.8, 15.5, 16.6 (Administrator 403), AC-17.1, 17.2 (new user has no financial records created by the Administrator) · A |
 | BR-03 | F-02 | 1 | AC-02.x · A |
 | BR-04 | F-04, F-05, F-06; F-12, F-13 | 1, 2 | AC-04.x, 05.x, 06.x · U, A; Sprint 2: AC-12.2 (corrected opening amount), AC-13.3 (edited amounts) · A; F-10 and F-11 reuse the F-05/F-06 amount checks |
 | BR-05 | F-05, F-06; F-11, F-13 | 1, 2 | AC-05.x, 06.x · U, A; Sprint 2: AC-11.3 (mixed transfer and expense lines), AC-13.3 (edit re-checks the sum) · U, A |
 | BR-06 | F-05, F-06 (subset); F-10, F-11 (rest) | 1, 2 | AC-05.x (incl. AC-05.6, AC-05.13), 06.x · U, A; Sprint 2 rows: AC-10.1–10.3, 10.6 (F-10), AC-11.1, 11.2, 11.5 (F-11), AC-13.3 (edit re-checks targets) · U, A |
 | BR-07 | F-03, F-05, F-06; F-10 to F-13 | 1, 2 | AC-03.x, 05.x, 06.x · U, A; Sprint 2: AC-10.1–10.4, 10.7, 11.1–11.3, 12.1, 12.3, 13.1, 13.2, 13.5 · U, A |
-| BR-08 | F-08; F-10 to F-13; F-16 | 1, 2, 3 | AC-08.x · U, A; Sprint 2: AC-10.5, 11.4 (loans and transfers excluded), AC-12.1 (opening corrections excluded), AC-13.1, 13.5 (edits and voids reflected) · U, A; Sprint 3 (planned): AC-16.1, 16.2, 16.4, 16.7 (category and monthly reports use the F-08 rules) · U, A |
+| BR-08 | F-08; F-10 to F-13; F-16 | 1, 2, 3 | AC-08.x · U, A; Sprint 2: AC-10.5, 11.4 (loans and transfers excluded), AC-12.1 (opening corrections excluded), AC-13.1, 13.5 (edits and voids reflected) · U, A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-16.1, 16.2, 16.4, 16.7 (category and monthly reports use the F-08 rules) · U, A |
 | BR-09 | F-05, F-08 | 1 | AC-05.x, 08.x · A, E |
 | BR-10 | F-04, F-05, F-06; F-11 to F-13 | 1, 2 | AC-04.6, AC-05.8, AC-06.6 (future date) · U, A; v2.0 (Lab 7): AC-05.14 · U, A, AC-05.15 · E, AC-06.12 · A (90-day Payment/Receipt limit); Sprint 2: AC-11.7 (transfers), AC-12.2 (opening corrections: no 90-day limit), AC-13.3, 13.4 (edits: changed date checked, unchanged date kept) · U, A |
 | BR-11 | F-04, F-12 | 1, 2 | AC-04.x · A; AC-12.1, 12.3, 12.4 (F-12) · A |
-| BR-12 | F-13; F-14, F-15, F-16 | 2, 3 | AC-13.5, 13.6 / TEST-13.5, 13.6, 13.10 (F-13 1.1) · A, E; until F-13 merges, F-07 history lists non-voided transactions only (f-07 1.2); Sprint 3 (planned): AC-14.6 (filtered history keeps voided rows), AC-15.4 (voided favorites), AC-16.2 (reports exclude voided) · A |
+| BR-12 | F-13; F-14, F-15, F-16 | 2, 3 | AC-13.5, 13.6 / TEST-13.5, 13.6, 13.10 (F-13 1.1) · A, E; until F-13 merges, F-07 history lists non-voided transactions only (f-07 1.2); Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.6 (filtered history keeps voided rows), AC-15.4 (voided favorites), AC-16.2 (reports exclude voided) · A |
 | BR-13 | F-02 | 1 | AC-02.x · A |
 | BR-14 | F-04, F-05, F-06 (archived rule), F-09 (lifecycle), F-10 to F-13 | 1, 2 | AC-04.10 · A, E; AC-05.12 / TEST-05.12 · A (archived source); AC-05.13 · U, A (archived target, BR-06); AC-06.10 / TEST-06.10 · A (archived receiving account); Sprint 2: AC-09.2 (subtype valid for type), AC-09.3 (unique names), AC-09.5 (type and subtype fixed), AC-09.6, 09.7 (archive and unarchive), AC-10.6, 11.5 (archived loan or Cash target), AC-12.5 (archived account's opening balance), AC-13.3, 13.4 (edits: newly chosen archived account rejected, archived account kept in the same role) · U, A |
 | BR-15 | F-15 | 3 | AC-15.6–15.8 / TEST-15.6–15.8 (F-15 1.0, accepted in `v0.3.0`) · A, E |
 | BR-16 | F-05, F-06; F-10, F-13 | 1, 2 | AC-05.10, AC-06.4 / TEST-05.10, TEST-06.4 · A; Sprint 2: AC-10.6 (Loan Given source rejected), AC-13.3 (edit re-checks the source type) · U, A |
 | NFR-01 | F-01 | 1 | AC-01.x · A |
-| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (planned): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A; F-18: anonymous and expired-session 401 → `/login` on every screen in `tests/e2e/usability.spec.ts` (§5 F-18) · E |
+| NFR-02 | F-01 (all routes) | 1, re-run in 2, 3 | AC-01.x · A route-list test; Sprint 2 routes added to it (F-09, F-10, F-12, F-13 DoD), anonymous 401 in AC-09.8, 10.8, 11.6, 12.6, 13.8 · A; Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): routes added by F-15, F-16, F-17 (DoD), anonymous 401 in AC-14.8, 15.5, 16.6, 17.5; full list on the release commit in AC-18.6 · A; F-18: anonymous and expired-session 401 → `/login` on every screen in `tests/e2e/usability.spec.ts` (§5 F-18) · E |
 | NFR-03 | F-03; F-18 | 1, re-run in 2, 3 | AC-03.x · U, A invariant test; re-run with transfers, loans, edits and voids: AC-11.4, AC-10.5, AC-13.9 · U, A; F-18: invariant over the 10,000-transaction performance ledger (`npm run perf:invariant`), difference 0 satang on `3748af1` ([evidence](sprints/sprint-3/evidence/f-18/nfr-07-timing.md)); re-run on the release commit in AC-18.6 |
 | NFR-04 | F-01; F-18 | 1, re-run in 3 | AC-01.x · A; F-18: forced service failure on the six Sprint 3 routes returns the safe 500 body (AC-18.5 / TEST-18.5, `tests/api/hardening.api.test.ts`, §5 F-18) · A |
 | NFR-05 | F-19 (local run verified in Sprint 1; Docker in Lab 5 #23) | 1 local, Lab 5 Docker | README run-through; clean-clone container run (§3, Lab 5 #23) |
 | NFR-06 | F-19 (local restart check in Sprint 1; redeploy in Lab 5) | 1 local, Lab 5 | Restart check; Lab 5 evidence |
 | NFR-07 | F-18 | 3 | AC-18.1 / TEST-18.1 (F-18 1.0): `npm run perf:nfr07` over the 10,000-transaction ledger; every p95 ≤ 64.6 ms on `3748af1` ([timing table](sprints/sprint-3/evidence/f-18/nfr-07-timing.md), §5 F-18); re-run on the release candidate and deployed spot check at `v1.0.0` |
-| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (planned): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2; results and defects S3-01 to S3-04 in §5 F-18) · E, A |
+| NFR-08 | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08 (Sprint 1 screens); F-09 to F-13 (Sprint 2 screens); F-14 to F-17 (Sprint 3 screens); F-18 (all) | 1 (built screens), 2 (built screens), 3 | E checks plus checklist; Sprint 2: AC-09.9, 09.10, 10.9, 10.10, 11.8, 12.7, 13.10 · E (inline validation, loading/empty/error states, 360 px); Sprint 3 (F-15 accepted in `v0.3.0`; F-14, F-16 and F-17 tested; results in §5): AC-14.9, 15.9, 16.8, 17.7 · E; all screens: AC-18.2–18.5 / TEST-18.2–18.5 (checklist in F-18 §2.2; results and defects S3-01 to S3-04 in §5 F-18) · E, A |
 | NFR-09 | F-19 | 1 local, Lab 5 CI | Coverage gate in CI (`unit-api-tests` job); CI runs |
 | NFR-10 | F-01 | 1 | AC-01.6, AC-01.12, AC-01.13 / TEST-01.6, TEST-01.12, TEST-01.13 · A |
 
@@ -447,8 +447,8 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 ### F-18 Product hardening (contract 1.0, Issue #77)
 
 **Tested version:** branch `feature/F-18-hardening` from `sprint-3-staging` (`9843f41`, F-14 to F-17 merged).
-- **Commits:** tooling `3748af1`; failing tests `dd1fb4e` (RED); fixes `fea7b24` (GREEN); two more passing tests, `5e36452` (Login 500) and `d8d3d5e` (detail not-found).
-- **`npm run verify` on `d8d3d5e`:** lint and both type-checks clean; 266 unit and API tests passed, 0 failed, 0 skipped (32 files); service-layer line coverage 98.53%; build succeeded; 72 E2E tests passed, 0 failed, 0 skipped. On `fea7b24` the same run passed with 70 E2E.
+- **Commits:** tooling `3748af1`; failing tests `dd1fb4e` (RED); fixes `fea7b24` (GREEN); more passing tests, `5e36452` (Login 500), `d8d3d5e` (detail not-found) and `1cc7bf1` (PR #89 review: dialog box check, aborted read and write, Edit save 500, every field check); review nits `1c7cefe`.
+- **`npm run verify` on `1c7cefe`:** lint and both type-checks clean; 266 unit and API tests passed, 0 failed, 0 skipped (32 files); service-layer line coverage 98.53%; build succeeded; 76 E2E tests passed, 0 failed, 0 skipped. Earlier runs on this branch also passed: 70 E2E on `fea7b24`, 72 on `d8d3d5e`.
 - Checked by Supichaya on 9 Dec 2026.
 
 **NFR-07 (AC-18.1).** On `3748af1`, `npm run perf:nfr07` measured the production image against the 10,000-transaction performance ledger. Every p95 was at most 64.6 ms against the 500 ms target. The full table, the machine and the method are in [nfr-07-timing.md](sprints/sprint-3/evidence/f-18/nfr-07-timing.md). No endpoint missed the target, so no index was added: no migration and no System-Level SDS §2 change. Remaining for AC-18.1: the run on the `v1.0.0` release candidate, and the deployed spot check on the `v1.0.0` revision.
@@ -456,28 +456,32 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 **NFR-08 checklist (f-18 §2.2).** Every cell is checked by an automated E2E test in `tests/e2e/usability.spec.ts` at 360 × 740, unless another file is named. No cell needed a manual check. Key to the test names:
 - **S:** the per-screen sweep, "`<screen>`: loading, error banner with Retry, 360 px and 401 → /login".
 - **Em:** "a user with no data sees the empty state…".
-- **D:** "Login and Not permitted, and every dialog, fit 360 px".
-- **F:** "Login, transaction, account, filter and Create user forms…".
+- **D:** "Login and Not permitted, and every dialog, fit 360 px". A `position: fixed` dialog never adds to the page's `scrollWidth`, so each modal (opening balance, remove opening balance, void, Create user, disable user) is also checked directly: its box must lie inside 0–360 px and its content must not scroll sideways. The inline forms and panels are covered by the page check.
+- **F:** "Login, transaction, account, filter and Create user forms…". For the transaction form it checks the total, the line amount and a future date, and that no POST is sent.
+- **F2:** "opening-balance date, Reports range and year, and Create user name and password show a message before any request". It asserts that no write request is sent.
 - **S3-NN:** the defect tests below.
 
 | Screen | Loading | Empty | Error + Retry | Field validation | 360 px | 401 → /login |
 |---|---|---|---|---|---|---|
 | Login | — | — | E: banner on a wrong password (`auth.spec.ts`); a 500 keeps the input and Submit retries (TEST-18.5): PASS | E (F): PASS | E (D): PASS | — |
-| Dashboard | E (S): PASS | E (Em, F-17 no-accounts card): PASS | E (S): PASS | E (S3-01): PASS after fix | E (S, Em, D: opening and remove dialogs): PASS | E (S): PASS |
-| Accounts | E (S): PASS | E (Em: "No accounts of this type." with New account): PASS | E (S): PASS | E (F; S3-02): PASS after fix | E (S, Em, D: archive dialog, new-account form): PASS | E (S): PASS |
+| Dashboard | E (S): PASS | E (Em, F-17 no-accounts card): PASS | E (S): PASS | E (S3-01: amount, date; F2: date): PASS after fix | E (S, Em, D: opening and remove dialogs): PASS | E (S): PASS |
+| Accounts | E (S): PASS | E (Em: "No accounts of this type." with New account): PASS | E (S): PASS | E (F: name; S3-02: name, type, subtype): PASS after fix | E (S, Em, D: archive dialog, new-account form): PASS | E (S): PASS |
 | Transactions (with filters) | E (S): PASS | E (Em: no rows; `search-filter.spec.ts`: no matches): PASS | E (S): PASS | E (F: filters): PASS | E (S, Em, D: open filter panel): PASS | E (S): PASS |
 | Transaction detail | E (S): PASS | — (not-found message: "Transaction detail for an id that does not exist…"): PASS | E (S): PASS | — | E (S, D: void dialog): PASS | E (S): PASS |
-| New / Edit / Duplicate | E (S, three screens): PASS | E (Em: New with no accounts): PASS | E (S; save 500 in TEST-18.5): PASS | E (F: transaction form): PASS | E (S, Em): PASS | E (S; submit with an expired session in TEST-18.5): PASS |
+| New / Edit / Duplicate | E (S, three screens): PASS | E (Em: New with no accounts): PASS | E (S; TEST-18.5: New save 500 and aborted save, Edit save 500): PASS | E (F: total, line amount, date): PASS | E (S, Em): PASS | E (S; submit with an expired session in TEST-18.5): PASS |
 | Favorites | E (S): PASS | E (Em): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
-| Summary | E (S): PASS | E (Em: the 0.00 ฿ zero state, f-08 §2.2): PASS | E (S): PASS | E (S3-03): PASS after fix | E (S, Em): PASS | E (S): PASS |
-| Reports | E (S): PASS | E (Em: both sections): PASS | E (S: both sections): PASS | E (S3-04): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Summary | E (S): PASS | E (Em: the 0.00 ฿ zero state, f-08 §2.2): PASS | E (S): PASS | E (S3-03: range): PASS after fix | E (S, Em): PASS | E (S): PASS |
+| Reports | E (S): PASS | E (Em: both sections): PASS | E (S: both sections): PASS | E (F2: range, year; S3-04): PASS after fix | E (S, Em): PASS | E (S): PASS |
 | Loans | E (S): PASS | E (Em: link to Accounts): PASS | E (S): PASS | — | E (S, Em): PASS | E (S): PASS |
-| Users (+ Create user) | E (S): PASS | — | E (S): PASS | E (F: Create user): PASS | E (S, D: create and disable dialogs): PASS | E (S: through a write, since the guard keeps the Administrator on Users): PASS |
+| Users (+ Create user) | E (S): PASS | — | E (S): PASS | E (F: email; F2: name, password): PASS | E (S, D: create and disable dialogs): PASS | E (S: through a write, since the guard keeps the Administrator on Users): PASS |
 | Not permitted | — | — | — | — | E (D): PASS | — |
 
 **Failure handling (AC-18.5).**
 - **E:** in `tests/e2e/usability.spec.ts`:
   - a Payment whose save answers 500 keeps all seven fields and saves exactly once on retry;
+  - a Payment whose save is aborted (network failure) keeps the fields, saves nothing, and saves once on retry;
+  - an Edit whose save (PATCH) answers 500 keeps the change, alters nothing, and saves once on retry;
+  - a read whose request is aborted (the history list) shows the error banner, and Retry recovers;
   - a double click on Save sends one POST;
   - an expired session on submit redirects to `/login` and saves nothing;
   - a Login that answers 500 keeps the input.
