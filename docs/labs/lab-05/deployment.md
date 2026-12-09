@@ -47,6 +47,7 @@ Every setting is read from the environment (R-02). `.env.example` lists them wit
 | `GIT_SHA` | Docker build argument that becomes `APP_COMMIT` | No | `.env` or the shell (optional; default `local` under compose, `unknown` for a bare `docker build`) | The deploy workflow passes the full commit SHA (§5) |
 | `LOG_LEVEL` | Reserved; not read by the code yet | No | `.env` | Not set |
 | `TEST_DATABASE_URL` | Optional test database (tests and CI only); its name must end in `_test` | No (local or CI throwaway database) | `.env`, or derived from `DATABASE_URL` | Not set in CI: the tests derive `pangtao_db_test` from `DATABASE_URL` |
+| `PERF_BASE_URL`, `PERF_PASSWORD` | NFR-07 timing script only (`npm run perf:nfr07`, f-18 §2.3): the URL it measures and the password of the user it logs in as. The headers of `scripts/perf/nfr-07.mjs` and `scripts/perf/perf-db.ts` list the other optional variables | `PERF_PASSWORD` **yes** | `.env` or the shell, both optional: `PERF_BASE_URL` defaults to `http://localhost:8080` and `PERF_PASSWORD` to `SEED_DEFAULT_PASSWORD` | Not set on Cloud Run. The deployed spot check (Q-16) passes them in the shell of the person running it |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Local PostgreSQL container | Local only | `.env` | Not used (Cloud SQL) |
 | `APP_PORT` | Host port of the production container in compose | No | `.env` | Not used |
 

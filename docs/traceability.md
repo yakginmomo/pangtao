@@ -351,7 +351,7 @@ The f-12 §5 DoD checks are the untagged tests "two parallel removes of the same
 
 **Existing tests.** The F-08 tests (`tests/api/summary.api.test.ts`, `tests/unit/summary.engine.test.ts`) did not change and pass. The F-08 query now uses the shared counted-lines fragment instead of a copy. `TEST-01.7` lists both new routes.
 
-**Regression found and fixed.** On `a9fc31e`, the seventh nav link ("Reports") made the header wrap onto an extra line at 360 px. That pushed the Dashboard's third section out of view, and the existing `TEST-03.6` in `tests/e2e/dashboard.spec.ts` failed. Fixed in `3c1fa90`: nav links use narrower side padding below 640 px. `TEST-03.6` is unchanged and passes.
+**Regression found and fixed.** On `a9fc31e`, the seventh nav link ("Reports") made the header wrap onto an extra line at 360 px. That pushed the Dashboard's third section out of view, and the existing `TEST-03.6` in `tests/e2e/dashboard.spec.ts` failed. Fixed in `3c1fa90`: nav links use narrower side padding below 640 px. `TEST-03.6` is unchanged and passes. The header was later rebuilt in PR #90 (`3be1470`): below 1100 px the links, the user and Log out move into a panel that a Menu button opens, so the bar stays one row. `TEST-03.6` still passes unchanged.
 
 | AC | TEST | Level | Test file | Result |
 |---|---|---|---|---|
@@ -509,4 +509,6 @@ All four are minor: the client checks the same rules first, so a user only meets
 | AC-18.5 | TEST-18.5 | E, A | `tests/e2e/usability.spec.ts`, `tests/api/hardening.api.test.ts` | PASS |
 | AC-18.6 | TEST-18.6 | U, A, E, M | `npm run verify`, CI on the release PR, `npm run perf:invariant`, Sprint 1 to 3 journeys | Not run yet: needs the `v1.0.0` release commit and its deployed revision. The parts that can run before release pass on this branch: `npm run verify` above, and the invariant on `3748af1`. |
 
-**Status:** **implemented** (9 Dec 2026): AC-18.2 to AC-18.5 pass, and AC-18.1 passes on the branch. F-18 becomes **tested** when it merges into `sprint-3-staging` with CI green. AC-18.6 and the release-candidate timing are done with the `v1.0.0` release.
+**Status:** **implemented** (9 Dec 2026). AC-18.1 to AC-18.5 are **tested**: PR #89 merged into `sprint-3-staging` as `09254c3`, with CI passing on the PR head `4dad3bb`. AC-18.6 has not run, because it needs the `v1.0.0` release commit and its deployed revision. So by Sprint 3 README §7.1 (lowest AC status), F-18 is reported as implemented until AC-18.6 passes. The release-candidate timing is also done with the `v1.0.0` release.
+
+**After the merge.** PR #90 (UI polish, `fix/polish`) merged as `3be1470`, with CI passing on its head `8063609`. `3be1470` has the same tree as `8063609`, where `npm run verify` reported lint and both type-checks clean, 266 unit and API tests passed (32 files), service-layer line coverage 98.54%, build succeeded and 81 E2E tests passed, all with 0 failed and 0 skipped. The five extra E2E tests are the new `tests/e2e/navigation.spec.ts`. PR #90 changes only the web app and the E2E tests; the F-18 tests above pass on it unchanged.
