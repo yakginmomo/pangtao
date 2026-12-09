@@ -1,4 +1,13 @@
-# Pangtao Sprint 1 UAT Plan and Handoff (Lab 6, Part A)
+# Pangtao UAT Plan and Handoff
+
+This document has two parts:
+
+- **[UAT Lab 6](#uat-lab-6)**: the Sprint 1 UAT (UAT-01 to UAT-08) as run and signed by the UAT Team on 22 Nov 2026 against `64c98f4`. It is a record of that run and is kept unchanged.
+- **[Added UAT](#added-uat)**: the final-release UAT for `v1.0.0`. It re-runs UAT-01 to UAT-08 with the amendments listed there, and adds UAT-09 to UAT-14 for the Sprint 2 and Sprint 3 features (F-09 to F-17).
+
+# UAT Lab 6
+
+Sprint 1 UAT Plan and Handoff (Lab 6, Part A).
 
 Pangtao is a personal money and expense ledger (CPE 334 Theme 7, Personal Finance). This document gives the UAT Team what it needs to test the delivered Sprint 1 release without help from us: the release under test, the scope, the accounts, how data is prepared and reset, and eight executable cases with expected results. Section 7 holds the UAT Team's forms (Parts B to D), transcribed from the UAT Team's own signed record; section 8 is the Product Team's triage of the findings it receives (Part C).
 
@@ -392,3 +401,275 @@ Every finding received from the UAT Team gets one row, including findings later 
 |---|---|---|---|---|---|---|---|---|
 | `UATF-01` (sent by the UAT Team through the agreed channel, 22 Nov 2026; no GitHub issue) | UAT-02 steps 1 and 3 (the starting state also affects UAT-03 to UAT-08, which share USER-A's ledger, §4.2) | **Accepted defect** against our handoff (§4.1 starting state), not against the product code | §4.1 promises that USER-A starts with no transactions and that the Product Team resets before every session. The UAT Team saw Alice with opening balances recorded on 18 Nov (Bank Account 1,000.67 ฿, Wallet 127.00 ฿, Credit Card 20.00 ฿), so UAT-02 step 3 returned `409 OPENING_BALANCE_EXISTS`. That response is the correct behaviour for a second opening balance (F-04, `opening-balance.service.ts`); the data was not reset. Evidence: partner `EV-UAT-02-a`, and `EV-UAT-06-a` showing Bob clean. The §4.1 SQL does cover opening balances (they are `OPENING_BALANCE` rows in `transactions`), so the script is sufficient; it was not run after the 18 Nov data was created | Minor (operational): no wrong figure or Sprint 1 behaviour, workaround is the reset, but it blocks UAT-02 until retested | Product Team (Chawin, Supichaya) | No code change, branch or PR. The §4.1 reset was run on the production database before the retest | Closed | The UAT Team re-ran UAT-01 to UAT-08 on the reset database on 22 Nov 2026 at 21:35 (UAT-02 PASS, evidence `EV-UAT-02-a` to `EV-UAT-02-c` in their record). The acceptance decision is theirs and is recorded in their document |
 | [#46](https://github.com/yakginmomo/pangtao/issues/46) `CE-F-01` (controlled exercise, §3.5 of the handout; sent by the UAT Team through the shared Discord channel, 24 Nov 2026) | UAT-04, API request `POST /api/v1/transactions` | **Accepted defect** | AC-05.4 and BR-05: allocation lines must sum exactly to `totalAmount`, otherwise 400 `INVALID_ALLOCATION_SUM` and nothing saved. On the exercise build (commit `345c320`, revision `pangtao-00010-ges`) a PAYMENT from Bank Account with total 10000 satang (100.00 THB) and one Dining line of 6000 satang (60.00 THB) returned 201 Created; Bank Account moved by 100.00 THB but Dining by 60.00 THB only, so 40.00 THB is unaccounted for. Reproduced three times by the UAT Team (evidence `E-EX-04-allocation-mismatch`, `E-EX-CONFIRM`). Cause: `checkAllocationSum` rejected only over-allocation; the defect was reintroduced on purpose for the controlled exercise (PR #45). The accepted release `64c98f4` is not affected | Major (UAT Team's rating, agreed): wrong money figures through the public API; blocks acceptance of the exercise | Product Team (Chawin, Supichaya) | Branch `fix/lab6-allocation-sum` from `sprint-2-staging`: regression test `d082577` (red), fix `adc801b` (green), PR #47; released to `main` by PR #48 as `41bb484`, Cloud Run revision `pangtao-00008-dfl`, 25 Nov 2026. Issue #46 closed 25 Nov 2026 | Fixed and released; UAT Team retest not yet recorded | UAT Team retest of UAT-04 on the production URL (revision `pangtao-00008-dfl` or later); record the result in §7.3. The exercise revision `pangtao-00010-ges` keeps the defect; its `exercise` tag was removed on 26 Nov 2026, so no URL serves it (Lab 7 `readiness.md` R-1) |
+
+# Added UAT
+
+Final-release UAT (CPE 334 Final Delivery, Part D: "reuse the independent UAT cases from Lab 6 where relevant, then re-test affected journeys after fixes and changes"). The UAT Lab 6 run accepted Sprint 1 only; Sprints 2 and 3 (F-09 to F-17) have had no independent acceptance until this run. Section numbers in this part start with **A** so they do not clash with the Lab 6 sections above; "§4.2" means the Lab 6 section, "§A4" this part.
+
+## A1. Release under test
+
+| Item | Value |
+|---|---|
+| Product Team | ผิงโหด: Chawin (67070501012), Supichaya (67070501087) |
+| UAT Team | Named in the §A7 execution record. It must not be a member of the Product Team (a developer's self-check is not independent acceptance) |
+| Release | Tag **`v1.0.0`** = commit `05e1ce4` (release PR #91, 9 Dec 2026) |
+| Deployed revision | The Cloud Run revision serving 100% of traffic at the start of the session. The Product Team writes its name and commit in §A7 before the session. Its code must be the same as `v1.0.0`: `git diff v1.0.0 <commit> -- server web prisma` prints nothing (later merges to `main`, such as #93 → `pangtao-00014-jsk`, change only `docs/`) |
+| URL | https://pangtao-vowtduxdha-as.a.run.app |
+| Visible version check | The login subtitle no longer carries "(67)" (removed in PR #90). Instead, after logging in as USER-A on a desktop-width window (1100 px or wider), the top bar shows the links **Dashboard, Accounts, History, Favorites, Summary, Reports, Loans**. If **Reports** or **Favorites** is missing, stop: you are not on `v1.0.0` |
+| Contracts | `docs/sprints/sprint-1/` (F-01 to F-08), `docs/sprints/sprint-2/` (F-09 to F-13), `docs/sprints/sprint-3/` (F-14 to F-18) |
+
+## A2. What changed since the UAT Lab 6 release (`64c98f4`)
+
+| Release | Change | Effect on the Lab 6 cases |
+|---|---|---|
+| Lab 6 fix (`41bb484`, PR #48) | Allocation sum must equal the total on the API (#46, `CE-F-01`) | None on the UI; UAT-04 now also passes at the API |
+| `v0.2.0` | F-09 account management, F-10 loans, F-11 transfers, F-12 correct and remove an opening balance, F-13 edit and void | The form's target lists gain the groups **Transfer to / Transfer from**, **Lend / Borrow**, **Loan repayment / Repayment received**; an opening balance shows **Edit opening balance** and **Remove opening balance** instead of no button; a transaction detail has **Edit** and **Void** |
+| `v0.3.0` | F-15 favorites and duplicate | A star on each History row; Favorites screen; **Duplicate** on the detail page |
+| `v1.0.0` | F-14 search and filter, F-16 reports, F-17 administrator creates a user, F-18 hardening, UI polish (#90) | History gets a filter panel; Reports screen; **Create user** on the Users screen; below 1100 px the top bar links move into a **Menu** button; the Not permitted page is reworded; the login subtitle drops "(67)" |
+
+## A3. Scope
+
+In scope: every feature F-01 to F-17 as far as a user can reach it through the web app or by opening an API URL in the address bar. F-18 (performance and usability sweep) is measured by the Product Team and the automated suite; it is not a UAT case.
+
+| Feature | Cases |
+|---|---|
+| F-01 to F-08 (Sprint 1) | UAT-01 to UAT-08, re-run with the amendments in §A5 |
+| F-09 Account management, F-10 Loans, F-11 Transfers | UAT-09 |
+| F-12 Opening balance management, F-13 Edit and void | UAT-10 |
+| F-14 Search and filter, F-15 Favorites and duplicate | UAT-11 |
+| F-16 Category summary and monthly report | UAT-12 |
+| F-17 Administrator creates a user | UAT-13 |
+| BR-01 and BR-02 on the Sprint 2 and 3 routes | UAT-14 |
+
+Not testable by a manual user, so covered only by the automated suite: request bodies that a browser address bar cannot send (for example `PATCH /transactions/:id/favorite` on a voided or another user's transaction, `POST /admin/users` as a User, `POST /accounts` as the Administrator), injected server errors and loading states, and the NFR-07 timings. The automated results for `v1.0.0` are in `docs/traceability.md` §5 and the release record.
+
+## A4. Accounts, data setup and sequence
+
+Accounts: as Lab 6 §3 (ADMIN, USER-A, USER-B, one synthetic seed password sent privately). UAT-13 creates **USER-C** `carol@example.test` ("Carol"); the tester chooses her initial password (12 to 128 characters, not equal to the email), uses it only in this session and never writes it in the record.
+
+**Starting state.** Before every session (initial run and any retest) the Product Team runs this reset in Cloud SQL Studio on the production database. It extends the Lab 6 §4.1 reset to the data that Sprints 2 and 3 can create (new accounts, archived accounts, USER-C):
+
+```sql
+BEGIN;
+-- Allocation lines are removed with their transactions (ON DELETE CASCADE).
+DELETE FROM transactions
+ WHERE user_id IN (SELECT id FROM users WHERE email IN ('alice@example.test', 'bob@example.test'));
+-- Accounts created during UAT (F-09); the nine seeded accounts stay.
+DELETE FROM accounts
+ WHERE user_id IN (SELECT id FROM users WHERE email IN ('alice@example.test', 'bob@example.test'))
+   AND name NOT IN ('Wallet', 'Bank Account', 'Credit Card', 'Salary', 'Interest Earned',
+                    'Dining', 'Groceries', 'Electricity', 'Telecom');
+UPDATE accounts SET is_archived = false
+ WHERE user_id IN (SELECT id FROM users WHERE email IN ('alice@example.test', 'bob@example.test'));
+DELETE FROM sessions
+ WHERE user_id IN (SELECT id FROM users WHERE email IN ('alice@example.test', 'bob@example.test'));
+-- USER-C from UAT-13 (her sessions, accounts and transactions cascade with her).
+DELETE FROM users WHERE email = 'carol@example.test';
+DELETE FROM login_attempts
+ WHERE email IN ('alice@example.test', 'bob@example.test', 'admin@example.test', 'carol@example.test');
+UPDATE users SET is_active = true WHERE email IN ('alice@example.test', 'bob@example.test');
+COMMIT;
+```
+
+The Product Team then logs in as USER-A and USER-B, confirms every balance is 0.00 ฿ and History is empty, logs out, and writes the reset time in §A7. It does not deploy during a session.
+
+**Sequence.** Run **UAT-01 to UAT-14 in order, in one session**: UAT-09 continues from USER-A's ledger at the end of UAT-08, and every later case continues from the one before. Dates, notation and browsers are as Lab 6 §4.3 and §4.4. Run on a desktop-width window (1100 px or wider) unless a step says otherwise; on a narrower window, open the **Menu** button to reach the links.
+
+## A5. Amendments to UAT-01 to UAT-08 for this run
+
+Run UAT-01 to UAT-08 exactly as written in the Lab 6 part, except where this table replaces an expected result. Every other expected figure is unchanged (Lab 6 §5 balance table).
+
+| Case and step | Replace the expected result with |
+|---|---|
+| UAT-01 step 1 | Redirected to `/login`. Subtitle reads "Log in to your Pangtao account" (no "(67)") |
+| UAT-01 step 4 | Dashboard at `/`. Top bar shows **Dashboard, Accounts, History, Favorites, Summary, Reports, Loans**, the name "Alice User" and **Log out** (this is the §A1 version check; capture it as `EV-V1-00`) |
+| UAT-01 step 7 | Lands on `/admin/users`. The top bar shows only the **Users** link |
+| UAT-02 steps 3, 6, 7 and UAT-06 step 2 | Where the Lab 6 text says "its button is gone", the account now shows **Edit opening balance** and **Remove opening balance** instead of **Set opening balance** (F-12) |
+| UAT-03 step 4 | Credit Card is listed under **Loan repayment** (not "Debts (repayment)") |
+| UAT-04 step 10 | Paid from **Wallet**: targets are the Expenses, **Credit Card** under **Loan repayment**, and **Bank Account** under **Transfer to** (F-11). Wallet itself is still not offered (BR-06) |
+| UAT-04 step 12 | Received into **Wallet**: targets are **Salary** and **Interest Earned** under **Income**, **Bank Account** under **Transfer from**, and **Credit Card** under **Borrow**. Still no Expense account, and Wallet itself is not offered (BR-06) |
+| UAT-05 step 2 | Same 7 rows; each Payment and Receipt row also shows a star button (**Add to favorites**); opening balances have none |
+| UAT-07 step 1 | Same table, plus a **Create user** button. The number of rows equals `total` in step 6 |
+| UAT-07 step 6 | `total` equals the number of rows on the Users screen (3 after a clean reset) |
+| UAT-07 step 7 | Page **"Not permitted"** with "Your account does not have access to this page." and **Return to Dashboard**. No user list, no **Create user** |
+
+## A6. Added cases
+
+Balance figures used by the added cases (USER-A, THB, satang-exact). Cash total = Wallet + Bank Account + Savings. Income, Expenses and Net are this month's (Summary **This Month** and the Dashboard widget).
+
+| After | Wallet | Bank Account | Savings | Credit Card (debt) | Loan to Bob (owed to Alice) | Loan from Mom (debt) | Income | Expenses | Net | History rows |
+|---|---|---|---|---|---|---|---|---|---|---|
+| UAT-08 (start of UAT-09) | −250.50 | 76,500.00 | — | 700.00 | — | — | +30,500.00 | 3,450.50 | +27,049.50 | 7 |
+| UAT-09 | 4,749.50 | 65,000.00 | 10,000.00 | 700.00 | 1,500.00 | 5,000.00 | +30,500.00 | 3,450.50 | +27,049.50 | 11 |
+| UAT-10 | 4,749.50 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 3,650.50 | +26,849.50 | 11 |
+| UAT-11 (after the duplicate) | 2,499.00 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 5,901.00 | +24,599.00 | 12 |
+| UAT-12 to UAT-14 | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | 12 |
+
+Accounting invariant (AC-03.4) at the end of UAT-11: net worth = Cash + Loan Given − Debts = (2,499.00 + 74,000.00 + 10,000.00) + 1,500.00 − (4,900.00 + 5,000.00) = **78,099.00**; signed openings + income − expenses = (55,000.00 + 2,000.00 − 3,500.00) + 30,500.00 − 5,901.00 = **78,099.00**.
+
+### Added case summary
+
+| ID | Title | Category | Role | Requirements / AC |
+|---|---|---|---|---|
+| UAT-09 | Accounts, transfers and loans | **Normal domain journey** | USER-A | FR-09, FR-14, FR-15, FR-21; BR-06, BR-08, BR-14; F-09, F-10, F-11 |
+| UAT-10 | Correct the ledger: opening balance, edit and void | **State / correction** | USER-A | FR-11, FR-16; BR-05, BR-11; F-12, F-13 |
+| UAT-11 | Search, favorites and duplicate | **History / business rule** | USER-A | FR-18, FR-19, FR-20; BR-15; F-14, F-15 |
+| UAT-12 | Category summary and monthly report | **Calculation / persistence** | USER-A | FR-23, FR-24; BR-08, BR-09, BR-12; F-16 |
+| UAT-13 | Administrator creates a user | **State / validation** | ADMIN, USER-C | FR-07; BR-02; F-17 |
+| UAT-14 | Sprint 2 and 3 routes stay private and role-checked | **Forbidden ownership and role** | USER-B, ADMIN, anonymous | BR-01, BR-02, D-03; NFR-02 |
+
+### UAT-09 Accounts, transfers and loans (normal domain journey)
+
+- **Purpose:** A User adds their own accounts, moves money between Cash accounts, lends and borrows. Balances follow the money; none of it is income or expense.
+- **Role:** USER-A. **Preconditions:** UAT-08 done; USER-A matches the "UAT-08" row of §A6. All dates T.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | Log in as USER-A, open **Accounts**, click **New account**. Name `Savings`, type **Cash**, subtype **Bank**. Create | `Savings` appears under **Cash** with **0.00 ฿** |
+| 2 | **New account** again: name `Savings`, type **Cash**, subtype **Bank**. Create | Error under the name: "You already have an account with this name." Only one `Savings` exists (409 `ACCOUNT_NAME_EXISTS`) |
+| 3 | Create `Loan to Bob` (type **Loan Given**) and `Loan from Mom` (type **Loan Taken**, subtype **Other**) | Both appear in their sections with 0.00 ฿ |
+| 4 | Create `Old Cash` (Cash, Wallet). Rename it to `Old Wallet`. Then **Archive** it and confirm | The rename shows at once. The archive confirmation shows its balance 0.00 ฿. After confirming, `Old Wallet` leaves the list and **Archived (1)** appears |
+| 5 | **Record transaction** → **Payment**. Paid from **Bank Account**. Open the line target list | **Savings** and **Wallet** are under **Transfer to**; **Loan to Bob** under **Lend**; **Credit Card** and **Loan from Mom** under **Loan repayment**; the Expenses. **Bank Account** itself and **Old Wallet** (archived) are not offered |
+| 6 | Choose target **Wallet**, then change Paid from to **Wallet** | Error under the line: "Choose another account for this line." The payment cannot be saved (BR-06: no line to its own source). Change Paid from back to **Bank Account** |
+| 7 | Same form: total `10000`, line **Savings** `10000`, memo `UAT transfer to savings`. Save | Bank Account **66,500.00 ฿**, Savings **10,000.00 ฿**. Widget unchanged: Income +30,500.00, Expenses 3,450.50, Net +27,049.50 (a transfer is not income or expense) |
+| 8 | **Payment** from **Bank Account**, total `2000`, line **Loan to Bob** (Lend) `2000`, memo `UAT lend Bob`. Save | Bank Account **64,500.00 ฿**; Loan to Bob **2,000.00 ฿** |
+| 9 | **Receive** into **Bank Account**, total `500`, line **Loan to Bob** (Repayment received) `500`, memo `UAT Bob repays`. Save | Bank Account **65,000.00 ฿**; Loan to Bob **1,500.00 ฿** |
+| 10 | **Receive** into **Wallet**, total `5000`, line **Loan from Mom** (Borrow) `5000`, memo `UAT borrow Mom`. Save | Wallet **4,749.50 ฿** (the "Negative balance" label is gone); Loan from Mom **5,000.00 ฿** |
+| 11 | Open **Loans** | Owed to me: **Loan to Bob 1,500.00 ฿**, total **1,500.00 ฿**. I owe: **Credit Card 700.00 ฿** and **Loan from Mom 5,000.00 ฿**, total **5,700.00 ฿** |
+| 12 | Open the **Dashboard** and **Summary** (This Month) | Balances as the "UAT-09" row of §A6. Income **+30,500.00 ฿**, Expenses **3,450.50 ฿**, Net **+27,049.50 ฿**: lending, borrowing and repayments are not counted (BR-08). History "Showing 1–11 of 11" |
+
+### UAT-10 Correct the ledger: opening balance, edit and void (state / correction)
+
+- **Purpose:** Mistakes are corrected without deleting history: an opening balance can be changed or removed, a transaction edited (rules still apply) or voided (kept and marked, no longer counted).
+- **Role:** USER-A. **Preconditions:** UAT-09 done.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | Dashboard: **Edit opening balance** on Bank Account. Enter `-1`, save | "Enter a valid amount in THB with at most 2 decimal places."; nothing saved |
+| 2 | Enter `55000`, save | Bank Account **70,000.00 ฿**, "Opening balance 55,000.00 ฿". Widget unchanged (an opening balance is not income, BR-08) |
+| 3 | **Set opening balance** on Savings: `100`, date T. Save | Savings **10,100.00 ฿** |
+| 4 | **Remove opening balance** on Savings | The dialog asks "Remove the opening balance of 100.00 ฿ from Savings? The balance will no longer include it." Confirm: Savings **10,000.00 ฿** and **Set opening balance** is back |
+| 5 | **History** → open the 1,200.00 ฿ Credit Card payment "UAT bills on card" → **Edit**. Change the Electricity line to `900` | Remaining **−200.00 ฿** "Over-allocated"; Save disabled (BR-05 still applies to an edit) |
+| 6 | Change the total to `1400`. Save | Detail: **1,400.00 ฿**, Electricity **900.00 ฿**, Telecom 500.00 ฿, marked **Edited**. Credit Card **900.00 ฿**; Expenses **3,650.50 ฿**, Net **+26,849.50 ฿** |
+| 7 | Open the 4,000.00 ฿ payment "UAT card repayment" → **Void** | Dialog "Void this Payment of 4,000.00 ฿ on _T_? It will stay in history but no longer count in balances or summaries. This cannot be undone." |
+| 8 | Confirm | Badge **Voided** and "Voided on …". No **Edit** or **Void** button. Bank Account **74,000.00 ฿**, Credit Card **4,900.00 ฿**. Income and Expenses unchanged (a repayment never counted) |
+| 9 | Type `<URL>/transactions/<id of the voided payment>/edit` in the address bar | "This transaction has already been voided." No form to save |
+| 10 | Open one of the opening-balance rows from History | No Edit or Void; the page says "Change it from the Dashboard" |
+| 11 | **History** | Still "Showing 1–11 of 11": the voided payment is listed and marked **Voided**; the Savings opening balance is gone. Balances as the "UAT-10" row of §A6 |
+
+### UAT-11 Search, favorites and duplicate (history / business rule)
+
+- **Purpose:** The User finds transactions by category, account, text and amount; keeps favorites; duplicates one into a new, editable form that saves nothing until Save.
+- **Role:** USER-A. **Preconditions:** UAT-10 done.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | **History**, filter **Category: Dining** | Chip "Category: Dining"; "1 transaction matches": the 2,250.50 ฿ Wallet payment "UAT dinner and groceries" |
+| 2 | Set Category back to **Any category**; set **Account: Savings**. Copy the page URL as **URL-S** (it contains `accountId=<Savings id>`) | "1 transaction matches": the 10,000.00 ฿ transfer, found through its line target |
+| 3 | Clear the account. Set **Minimum amount (THB)** `2000` and **Maximum amount (THB)** `1000` | Inline "Minimum must not be above maximum."; the list does not change |
+| 4 | Set Minimum `1000`, Maximum `1500` | Chip "Amount: 1,000.00–1,500.00 ฿"; "1 transaction matches": the edited 1,400.00 ฿ card payment |
+| 5 | Clear the amounts. **Text** `SALARY` | "1 transaction matches": the 30,500.00 ฿ receipt "UAT salary" (search ignores case) |
+| 6 | Click **Clear filters** | "Showing 1–11 of 11", no chips |
+| 7 | Open `<URL>/api/v1/transactions?minAmount=200000&maxAmount=100000` | JSON error `VALIDATION_ERROR` (HTTP 400); no transactions in the response |
+| 8 | On History, click the star (**Add to favorites**) on the receipt "UAT salary" and on the payment "UAT dinner and groceries". Check the voided "UAT card repayment" row | Both stars fill. The voided row has no star (a voided transaction cannot be newly marked) |
+| 9 | Open **Favorites** | Two rows, newest first: "UAT dinner and groceries", then "UAT salary". Neither shows **Edited** (marking a favorite is not an edit) |
+| 10 | Open "UAT dinner and groceries" and click **Duplicate** | Heading **Duplicate transaction**: Payment from **Wallet**, total **2,250.50**, Dining **450.50**, Groceries **1,800.00**, memo copied, date **T**. In another tab, History still shows 11 rows (nothing saved yet, BR-15) |
+| 11 | Save | A new payment is created. Wallet **2,499.00 ฿**; Expenses **5,901.00 ฿**; Net **+24,599.00 ฿**. History "Showing 1–12 of 12" |
+| 12 | Open **Favorites** | Still the same two rows: the original is unchanged and still a favorite; the copy is not a favorite |
+
+### UAT-12 Category summary and monthly report (calculation / persistence)
+
+- **Purpose:** Reports show where the money went and agree with the Summary to the satang, after logging out and in again.
+- **Role:** USER-A. **Preconditions:** UAT-11 done. The session runs inside one calendar month and year.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | **Log out**, close the browser, reopen it and log in as USER-A | Dashboard balances as the "UAT-11" row of §A6 |
+| 2 | Open **Reports**. Spending by category for the current month (the default range) | Groceries **3,600.00 ฿ (61.01%)**, Dining **901.00 ฿ (15.27%)**, Electricity **900.00 ฿ (15.25%)**, Telecom **500.00 ฿ (8.47%)**; total **5,901.00 ฿**. The shares add up to 100.00%. No Income account and no loan or transfer appears (FR-23) |
+| 3 | Compare with **Summary** (This Month) | Total Expenses **5,901.00 ฿**, the same as the category total. The voided repayment, the transfer and the loans are not counted |
+| 4 | Back on **Reports**, set From to T and To to the day before T | "The start date must be on or before the end date."; the table does not change |
+| 5 | Monthly report for the current year | This month: Income **30,500.00 ฿**, Expense **5,901.00 ฿**, Net **24,599.00 ฿**. Every other month 0.00 ฿. The year total equals this month |
+| 6 | Set the year to `1999` | "Enter a year from 2000 to 2100." |
+| 7 | Set the year to `2020` | "No income or expense recorded in 2020." |
+
+### UAT-13 Administrator creates a user (state / validation)
+
+- **Purpose:** The Administrator creates a User who can log in at once, with no financial data; invalid or duplicate input saves nothing.
+- **Role:** ADMIN, then USER-C. **Preconditions:** UAT-12 done. Logged out of USER-A.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | Log in as ADMIN, click **Create user**. Email `carol`, Initial password of 8 characters | "Enter a valid email address" and "Password must be 12 to 128 characters"; **Create** disabled |
+| 2 | Email `carol@example.test`, Display name `Carol`, an Initial password of 12 or more characters (not the email). **Create** | "Carol was created." Carol's row shows **Active** and role User. The password appears nowhere on the screen |
+| 3 | **Create user** again: Email `Carol@Example.test`, Display name `Carol 2`, any valid password. **Create** | "A user with this email already exists." under Email; the dialog stays open. **Cancel**: still one Carol in the list (409 `EMAIL_EXISTS`; emails are compared without case) |
+| 4 | Open `<URL>/api/v1/admin/users` | `total` is 4; Carol's entry has only `id`, `email`, `displayName`, `role` (`USER`), `isActive`, `createdAt` |
+| 5 | Log out. Log in as `carol@example.test` with her initial password | Dashboard with no accounts and a pointer to **Accounts**; History "No transactions recorded yet." |
+| 6 | Log out | Back on `/login` |
+
+### UAT-14 Sprint 2 and 3 routes stay private and role-checked (forbidden ownership and role)
+
+- **Purpose:** The routes added after Sprint 1 keep BR-01 (another User's record is 404, never shown) and BR-02 (the Administrator never sees financial data; a User never uses admin functions).
+- **Role:** USER-B, ADMIN, anonymous. **Preconditions:** UAT-13 done. You have **URL-S** (UAT-11 step 2). From USER-A, note the id of the "UAT dinner and groceries" payment (from its detail URL) as **ID-A**.
+
+| # | Action | Expected result |
+|---|---|---|
+| 1 | Log in as USER-B. Open **Favorites**, **Loans** and **Reports** | Favorites empty ("No favorites yet…"); Loans has none of USER-A's loans; Reports shows only Bob's figures (Salary is income, so no spending): none of USER-A's 5,901.00 ฿ |
+| 2 | Open **URL-S** (USER-A's Savings filter) | "That account was not found"; the account filter is cleared and none of USER-A's rows are shown |
+| 3 | Open `<URL>/api/v1/transactions?accountId=<Savings id from URL-S>` | JSON error `NOT_FOUND` (404), no transactions |
+| 4 | Open `<URL>/transactions/ID-A`, `<URL>/transactions/ID-A/edit` and `<URL>/transactions/new?duplicateOf=ID-A` | Each shows "Transaction not found." (the duplicate form shows it as a notice). No amount, memo or line of USER-A appears |
+| 5 | Open `<URL>/api/v1/admin/users` | `FORBIDDEN` (403), no user list. Log out |
+| 6 | Log in as ADMIN. Type `<URL>/accounts`, `<URL>/loans`, `<URL>/favorites` and `<URL>/reports` | Each ends on `/admin/users`; no financial data is shown |
+| 7 | As ADMIN, open `<URL>/api/v1/summary/categories`, `<URL>/api/v1/summary/monthly`, `<URL>/api/v1/loans`, `<URL>/api/v1/transactions?q=salary` and `<URL>/api/v1/transactions?favorite=true` | Each is `FORBIDDEN` (403) with no figures. Log out |
+| 8 | In a private window with no session, open the five URLs of step 7 | Each is `UNAUTHENTICATED` (401) with no data |
+| 9 | Log out everywhere | Tell the Product Team the session is over so it can run the §A4 reset |
+
+## A7. Forms for this run
+
+### A7.1 Session record (Product Team, before the session)
+
+| Item | Value |
+|---|---|
+| Reset run at (Bangkok) | |
+| Revision serving 100% of traffic | |
+| Its commit; `git diff v1.0.0 <commit> -- server web prisma` empty? | |
+| Announced to the UAT Team at | |
+
+### A7.2 Execution record (UAT Team)
+
+Record what you actually saw; do not copy the expected result. A case is PASS only if every step matched (with the §A5 amendments for UAT-01 to UAT-08); otherwise give the first step that did not. Name evidence `EV-V1-NN-k` (case and step) with the time and the visible URL; start with `EV-V1-00`, the §A1 version check.
+
+| Case | Tester (name, team) | Date and time (Bangkok) | Version checked (top-bar links, revision) | Inputs used | Actual result | Failed or blocked step | PASS / FAIL / BLOCKED | Evidence IDs |
+|---|---|---|---|---|---|---|---|---|
+| UAT-01 | | | | | | | | |
+| UAT-02 | | | | | | | | |
+| UAT-03 | | | | | | | | |
+| UAT-04 | | | | | | | | |
+| UAT-05 | | | | | | | | |
+| UAT-06 | | | | | | | | |
+| UAT-07 | | | | | | | | |
+| UAT-08 | | | | | | | | |
+| UAT-09 | | | | | | | | |
+| UAT-10 | | | | | | | | |
+| UAT-11 | | | | | | | | |
+| UAT-12 | | | | | | | | |
+| UAT-13 | | | | | | | | |
+| UAT-14 | | | | | | | | |
+
+At minimum capture: UAT-09 steps 2, 6 and 11; UAT-10 steps 5, 8 and 11; UAT-11 steps 3, 7, 10 and 12; UAT-12 steps 2 and 3; UAT-13 steps 2 and 3; UAT-14 steps 3, 4 and 7.
+
+### A7.3 Findings, retest and acceptance
+
+Report each failure with the Lab 6 §7.2 finding form, title `UAT-NN step k: …`, tested version = revision and commit. Severity, the defect/enhancement rule and the acceptance rule are as Lab 6 §7.2 and §7.3, with "Sprint 1" read as "the `v1.0.0` scope (§A3)". The Product Team triages each finding in a §8-style table and fixes accepted defects failing-first.
+
+| Issue ID | Original case and step | Corrected release (commit, revision) | Tester (name, team) | Date and time | Actual result | PASS / FAIL / BLOCKED | Evidence IDs |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+| Item | Value |
+|---|---|
+| Release tested for the decision | |
+| Cases run | |
+| Open findings | |
+| Decision (Accepted / Accepted with documented minor limitations / Not Accepted) | |
+| Conditions / accepted minor limitations | |
+| Recorded by (UAT Team, name, ID, date) | |
