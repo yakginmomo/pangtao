@@ -1,7 +1,8 @@
 /**
  * F-18 §2.3: the performance ledger lives in its own database, never the development or test one.
  *
- * - PERF_DATABASE_URL, if set, is used as-is.
+ * - PERF_DATABASE_URL, if set, is used as-is (an override for an unusual setup; not in .env.example,
+ *   which lists only the two variables of f-18 §2.3).
  * - Otherwise DATABASE_URL with "_perf" appended to the database name (pangtao_db -> pangtao_db_perf).
  *
  * Safety: refuses any database whose name does not end in "_perf", or that is the development database.

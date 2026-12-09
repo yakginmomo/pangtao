@@ -24,9 +24,10 @@ const MONTH_NAMES = [
   'December',
 ];
 
-/** f-16 §1: the monthly report accepts years 2000 to 2100. */
+/** Server validation `details[].field` names each section maps onto its inputs (S3-04). */
 const RANGE_FIELDS = ['from', 'to'] as const;
 const YEAR_FIELDS = ['year'] as const;
+/** f-16 §1: the monthly report accepts years 2000 to 2100. */
 const MIN_YEAR = 2000;
 const MAX_YEAR = 2100;
 const NEGATIVE_COLOR = '#8B2525';

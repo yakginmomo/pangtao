@@ -12,6 +12,10 @@
 //   PERF_BASE_URL   default http://localhost:8080 (the production build: docker compose --profile app)
 //   PERF_EMAIL      default perf@example.test (the performance ledger, npm run perf:seed)
 //   PERF_PASSWORD   default SEED_DEFAULT_PASSWORD
+//   PERF_WARMUP     warm-up requests per endpoint, default 10
+//   PERF_REQUESTS   timed requests per endpoint, default 100
+//   PERF_TARGET_MS  p95 target in milliseconds, default 500 (NFR-07)
+// Only PERF_BASE_URL and PERF_PASSWORD are listed in .env.example (f-18 §2.3).
 //
 // Deployed spot check (Q-16): PERF_BASE_URL=<service URL> PERF_EMAIL=alice@example.test
 // PERF_WARMUP=0 PERF_REQUESTS=20, with that revision's demo password in PERF_PASSWORD.
