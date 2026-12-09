@@ -11,7 +11,7 @@ People who juggle cash, bank accounts, a credit card and informal loans struggle
 | Actor | Responsibilities | Restrictions |
 |---|---|---|
 | User | Owns accounts; records opening balances and transactions; views balances, loans, summaries, history, favorites | Sees and changes only their own data |
-| Administrator | Lists users; enables or disables users; (later) creates user accounts | Cannot view or modify any financial record or summary; cannot disable self |
+| Administrator | Lists users; enables or disables users; creates user accounts | Cannot view or modify any financial record or summary; cannot disable self |
 
 ## 3. Scope and exclusions
 

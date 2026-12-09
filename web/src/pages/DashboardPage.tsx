@@ -479,18 +479,48 @@ export const DashboardPage: React.FC = () => {
         {accountsQuery.isPending || (accountsQuery.isError && accountsQuery.isFetching) ? (
           <DashboardSkeleton />
         ) : accountsQuery.isSuccess ? (
-          <div style={gridStyle}>
-            {SECTIONS.map((section) => (
-              <SectionCard
-                key={section.key}
-                section={section}
-                accounts={accountsQuery.data.filter((account) => account.type === section.type)}
-                onSetOpeningBalance={startOpening('create')}
-                onEditOpeningBalance={startOpening('edit')}
-                onRemoveOpeningBalance={setRemovingAccount}
-              />
-            ))}
-          </div>
+          <>
+            {accountsQuery.data.length === 0 && (
+              // f-17 §1 step 4: a new user starts with no accounts; point them to Accounts (F-09).
+              <div
+                data-testid="dashboard-no-accounts"
+                className="pt-card"
+                style={{
+                  borderRadius: radius.xl,
+                  padding: space[5],
+                  marginBottom: space[6],
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: space[3],
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ ...cardTitleStyle, marginBottom: space[1] }}>You have no accounts yet</h3>
+                  <p style={{ margin: 0, color: colors.textMuted, fontSize: font.size.sm }}>
+                    Create your first account to start recording money in and out.
+                  </p>
+                </div>
+                <Link to="/accounts" className="pt-btn-primary">
+                  <Icon name="add" size={1.125} />
+                  Go to Accounts
+                </Link>
+              </div>
+            )}
+            <div style={gridStyle}>
+              {SECTIONS.map((section) => (
+                <SectionCard
+                  key={section.key}
+                  section={section}
+                  accounts={accountsQuery.data.filter((account) => account.type === section.type)}
+                  onSetOpeningBalance={startOpening('create')}
+                  onEditOpeningBalance={startOpening('edit')}
+                  onRemoveOpeningBalance={setRemovingAccount}
+                />
+              ))}
+            </div>
+          </>
         ) : null}
 
         <DashboardSummary />

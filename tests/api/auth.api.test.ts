@@ -208,6 +208,8 @@ describe('F-01 Authentication and Authorization Foundation (STS)', () => {
         // F-16 (Sprint 3): category summary and monthly report are User-only.
         { method: 'GET', path: '/api/v1/summary/categories', access: 'USER' },
         { method: 'GET', path: '/api/v1/summary/monthly', access: 'USER' },
+        // F-17 (Sprint 3): creating a user is Administrator-only.
+        { method: 'POST', path: '/api/v1/admin/users', access: 'ADMIN' },
       ])
     );
 
