@@ -420,7 +420,7 @@ The whole session takes about **2 hours** for two testers: UAT-01 to UAT-08 abou
 
 ### During the session
 
-6. **Check the version first** (§A1): log in as USER-A and capture the top bar with **Reports** and **Favorites** as `EV-V1-00`. If either is missing, stop and tell the Product Team.
+6. **Check the version first** (§A1). Start UAT-01 logged out; the version check is UAT-01 step 4, where you log in as USER-A and capture the top bar with **Reports** and **Favorites** as `EV-V1-00` (§A5). If either link is missing, stop and tell the Product Team.
 7. **For each step,** do the action exactly as written, then compare what you see with the expected result. For UAT-01 to UAT-08, check the §A5 table first: if it lists the step, its text replaces the Lab 6 expected result.
 8. **Write down these values when you reach them.** Later cases need them:
 
@@ -430,7 +430,7 @@ The whole session takes about **2 hours** for two testers: UAT-01 to UAT-08 abou
    | **URL-B** | UAT-06 step 5, USER-B's receipt | UAT-06, UAT-07 |
    | Id of the voided "UAT card repayment" | UAT-10 step 7, from the detail page URL | UAT-10 step 9 |
    | **URL-S** | UAT-11 step 2, History filtered by Savings | UAT-14 steps 2 and 3 |
-   | **ID-A** | UAT-11 step 10, the detail URL of "UAT dinner and groceries" (`/transactions/<ID-A>`) | UAT-14 step 4 |
+   | **ID-A** | UAT-11 step 10, the detail URL of the **original** "UAT dinner and groceries" (`/transactions/<ID-A>`), before you duplicate it | UAT-14 step 4 |
    | USER-C's initial password | You choose it in UAT-13 step 2 | UAT-13 step 5 only; do not record it |
 
 9. **Checking an API URL.** When a step says "open `<URL>/api/v1/...`", paste the full address into the address bar of the browser of the user named in the step (or the private window for "no session"). The browser shows the JSON response. Read the `code` inside `"error"` and record it with the HTTP status it means:
@@ -464,8 +464,8 @@ The whole session takes about **2 hours** for two testers: UAT-01 to UAT-08 abou
 |---|---|
 | Product Team | ผิงโหด: Chawin (67070501012), Supichaya (67070501087) |
 | UAT Team | Named in the §A7 execution record. It must not be a member of the Product Team (a developer's self-check is not independent acceptance) |
-| Release | Tag **`v1.0.0`** = commit `05e1ce4` (release PR #91, 9 Dec 2026) |
-| Deployed revision | The Cloud Run revision serving 100% of traffic at the start of the session. The Product Team writes its name and commit in §A7 before the session. Its code must be the same as `v1.0.0`: `git diff v1.0.0 <commit> -- server web prisma` prints nothing (later merges to `main`, such as #93 → `pangtao-00014-jsk`, change only `docs/`) |
+| Release | Tag **`v1.0.0`** = commit `37b4793` (merge of PR #93, 9 Dec 2026). Its code is identical to `05e1ce4` (release PR #91): #93 changed only `docs/` |
+| Deployed revision | The Cloud Run revision serving 100% of traffic at the start of the session (`pangtao-00014-jsk` for `37b4793`, unless a later docs-only merge redeployed it). The Product Team writes its name and commit in §A7 before the session. Its code must be the same as `v1.0.0`: `git diff v1.0.0 <commit> -- server web prisma` prints nothing |
 | URL | https://pangtao-vowtduxdha-as.a.run.app |
 | Visible version check | The login subtitle no longer carries "(67)" (removed in PR #90). Instead, after logging in as USER-A on a desktop-width window (1100 px or wider), the top bar shows the links **Dashboard, Accounts, History, Favorites, Summary, Reports, Loans**. If **Reports** or **Favorites** is missing, stop: you are not on `v1.0.0` |
 | Contracts | `docs/sprints/sprint-1/` (F-01 to F-08), `docs/sprints/sprint-2/` (F-09 to F-13), `docs/sprints/sprint-3/` (F-14 to F-18) |
@@ -476,7 +476,7 @@ The whole session takes about **2 hours** for two testers: UAT-01 to UAT-08 abou
 |---|---|---|
 | Lab 6 fix (`41bb484`, PR #48) | Allocation sum must equal the total on the API (#46, `CE-F-01`) | None on the UI; UAT-04 now also passes at the API |
 | `v0.2.0` | F-09 account management, F-10 loans, F-11 transfers, F-12 correct and remove an opening balance, F-13 edit and void | The form's target lists gain the groups **Transfer to / Transfer from**, **Lend / Borrow**, **Loan repayment / Repayment received**; an opening balance shows **Edit opening balance** and **Remove opening balance** instead of no button; a transaction detail has **Edit** and **Void** |
-| `v0.3.0` | F-15 favorites and duplicate | A star on each History row; Favorites screen; **Duplicate** on the detail page |
+| `v0.3.0` | F-15 favorites and duplicate | A star on each active Payment and Receipt row in History; Favorites screen; **Duplicate** on each Payment and Receipt row in History (voided rows included) and on the detail page |
 | `v1.0.0` | F-14 search and filter, F-16 reports, F-17 administrator creates a user, F-18 hardening, UI polish (#90) | History gets a filter panel; Reports screen; **Create user** on the Users screen; below 1100 px the top bar links move into a **Menu** button; the Not permitted page is reworded; the login subtitle drops "(67)" |
 
 ## A3. Scope
@@ -540,7 +540,7 @@ Run UAT-01 to UAT-08 exactly as written in the Lab 6 part, except where this tab
 | UAT-03 step 4 | Credit Card is listed under **Loan repayment** (not "Debts (repayment)") |
 | UAT-04 step 10 | Paid from **Wallet**: targets are the Expenses, **Credit Card** under **Loan repayment**, and **Bank Account** under **Transfer to** (F-11). Wallet itself is still not offered (BR-06) |
 | UAT-04 step 12 | Received into **Wallet**: targets are **Salary** and **Interest Earned** under **Income**, **Bank Account** under **Transfer from**, and **Credit Card** under **Borrow**. Still no Expense account, and Wallet itself is not offered (BR-06) |
-| UAT-05 step 2 | Same 7 rows; each Payment and Receipt row also shows a star button (**Add to favorites**); opening balances have none |
+| UAT-05 step 2 | Same 7 rows; each Payment and Receipt row also shows a star button (**Add to favorites**) and a **Duplicate** button; opening balances have neither |
 | UAT-07 step 1 | Same table, plus a **Create user** button. The number of rows equals `total` in step 6 |
 | UAT-07 step 6 | `total` equals the number of rows on the Users screen (3 after a clean reset) |
 | UAT-07 step 7 | Page **"Not permitted"** with "Your account does not have access to this page." and **Return to Dashboard**. No user list, no **Create user** |
@@ -553,9 +553,11 @@ Balance figures used by the added cases (USER-A, THB, satang-exact). Cash total 
 |---|---|---|---|---|---|---|---|---|---|---|
 | UAT-08 (start of UAT-09) | −250.50 | 76,500.00 | — | 700.00 | — | — | +30,500.00 | 3,450.50 | +27,049.50 | 7 |
 | UAT-09 | 4,749.50 | 65,000.00 | 10,000.00 | 700.00 | 1,500.00 | 5,000.00 | +30,500.00 | 3,450.50 | +27,049.50 | 11 |
-| UAT-10 | 4,749.50 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 3,650.50 | +26,849.50 | 11 |
-| UAT-11 (after the duplicate) | 2,499.00 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 5,901.00 | +24,599.00 | 12 |
-| UAT-12 to UAT-14 | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | 12 |
+| UAT-10 | 4,749.50 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 3,650.50 | +26,849.50 | 12 |
+| UAT-11 (after the duplicate) | 2,499.00 | 74,000.00 | 10,000.00 | 4,900.00 | 1,500.00 | 5,000.00 | +30,500.00 | 5,901.00 | +24,599.00 | 13 |
+| UAT-12 to UAT-14 | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | unchanged | 13 |
+
+History rows include voided rows: removing an opening balance voids it (D-04) and voiding a transaction keeps it, so both stay listed, marked **Voided**, and never count in balances or totals.
 
 Accounting invariant (AC-03.4) at the end of UAT-11: net worth = Cash + Loan Given − Debts = (2,499.00 + 74,000.00 + 10,000.00) + 1,500.00 − (4,900.00 + 5,000.00) = **78,099.00**; signed openings + income − expenses = (55,000.00 + 2,000.00 − 3,500.00) + 30,500.00 − 5,901.00 = **78,099.00**.
 
@@ -607,7 +609,7 @@ Accounting invariant (AC-03.4) at the end of UAT-11: net worth = Cash + Loan Giv
 | 8 | Confirm | Badge **Voided** and "Voided on …". No **Edit** or **Void** button. Bank Account **74,000.00 ฿**, Credit Card **4,900.00 ฿**. Income and Expenses unchanged (a repayment never counted) |
 | 9 | Type `<URL>/transactions/<id of the voided payment>/edit` in the address bar | "This transaction has already been voided." No form to save |
 | 10 | Open one of the opening-balance rows from History | No Edit or Void; the page says "Change it from the Dashboard" |
-| 11 | **History** | Still "Showing 1–11 of 11": the voided payment is listed and marked **Voided**; the Savings opening balance is gone. Balances as the "UAT-10" row of §A6 |
+| 11 | **History** | "Showing 1–12 of 12": the voided payment and the removed 100.00 ฿ Savings opening balance are both listed, each marked **Voided** (removing an opening balance voids it, D-04). Balances as the "UAT-10" row of §A6 |
 
 ### UAT-11 Search, favorites and duplicate (history / business rule)
 
@@ -616,17 +618,17 @@ Accounting invariant (AC-03.4) at the end of UAT-11: net worth = Cash + Loan Giv
 
 | # | Action | Expected result |
 |---|---|---|
-| 1 | **History**, filter **Category: Dining** | Chip "Category: Dining"; "1 transaction matches": the 2,250.50 ฿ Wallet payment "UAT dinner and groceries" |
-| 2 | Set Category back to **Any category**; set **Account: Savings**. Copy the page URL as **URL-S** (it contains `accountId=<Savings id>`) | "1 transaction matches": the 10,000.00 ฿ transfer, found through its line target |
-| 3 | Clear the account. Set **Minimum amount (THB)** `2000` and **Maximum amount (THB)** `1000` | Inline "Minimum must not be above maximum."; the list does not change |
-| 4 | Set Minimum `1000`, Maximum `1500` | Chip "Amount: 1,000.00–1,500.00 ฿"; "1 transaction matches": the edited 1,400.00 ฿ card payment |
-| 5 | Clear the amounts. **Text** `SALARY` | "1 transaction matches": the 30,500.00 ฿ receipt "UAT salary" (search ignores case) |
-| 6 | Click **Clear filters** | "Showing 1–11 of 11", no chips |
+| 1 | **History**, set **Category: Dining**, then click **Apply** | Chip "Category: Dining"; "1 transaction matches": the 2,250.50 ฿ Wallet payment "UAT dinner and groceries" |
+| 2 | Set Category back to **Any category**; set **Account: Savings**, then click **Apply**. Copy the page URL as **URL-S** (it contains `accountId=<Savings id>`) | "2 transactions match": the 10,000.00 ฿ transfer (found through its line target) and the voided 100.00 ฿ Savings opening balance from UAT-10 (the filter does not skip voided rows) |
+| 3 | Clear the account. Set **Minimum amount (THB)** `2000` and **Maximum amount (THB)** `1000` | Inline "Minimum must not be above maximum."; **Apply** is disabled and the list does not change |
+| 4 | Set Minimum `1000`, Maximum `1500`, then click **Apply** | Chip "Amount: 1,000.00–1,500.00 ฿"; "1 transaction matches": the edited 1,400.00 ฿ card payment |
+| 5 | Clear the amounts. **Text** `SALARY`, then click **Apply** | "1 transaction matches": the 30,500.00 ฿ receipt "UAT salary" (search ignores case) |
+| 6 | Click **Clear filters** | "Showing 1–12 of 12", no chips |
 | 7 | Open `<URL>/api/v1/transactions?minAmount=200000&maxAmount=100000` | JSON error `VALIDATION_ERROR` (HTTP 400); no transactions in the response |
 | 8 | On History, click the star (**Add to favorites**) on the receipt "UAT salary" and on the payment "UAT dinner and groceries". Check the voided "UAT card repayment" row | Both stars fill. The voided row has no star (a voided transaction cannot be newly marked) |
 | 9 | Open **Favorites** | Two rows, newest first: "UAT dinner and groceries", then "UAT salary". Neither shows **Edited** (marking a favorite is not an edit) |
-| 10 | Open "UAT dinner and groceries" and click **Duplicate** | Heading **Duplicate transaction**: Payment from **Wallet**, total **2,250.50**, Dining **450.50**, Groceries **1,800.00**, memo copied, date **T**. In another tab, History still shows 11 rows (nothing saved yet, BR-15) |
-| 11 | Save | A new payment is created. Wallet **2,499.00 ฿**; Expenses **5,901.00 ฿**; Net **+24,599.00 ฿**. History "Showing 1–12 of 12" |
+| 10 | From **Favorites**, open "UAT dinner and groceries". **Write down the id at the end of the page URL (`/transactions/<id>`) as ID-A** (the original, needed in UAT-14). Then click **Duplicate** | Heading **Duplicate transaction**: Payment from **Wallet**, total **2,250.50**, Dining **450.50**, Groceries **1,800.00**, memo copied, date **T**. In another tab, History still shows 12 rows (nothing saved yet, BR-15) |
+| 11 | Save | A new payment is created. Wallet **2,499.00 ฿**; Expenses **5,901.00 ฿**; Net **+24,599.00 ฿**. History "Showing 1–13 of 13" |
 | 12 | Open **Favorites** | Still the same two rows: the original is unchanged and still a favorite; the copy is not a favorite |
 
 ### UAT-12 Category summary and monthly report (calculation / persistence)
@@ -661,7 +663,7 @@ Accounting invariant (AC-03.4) at the end of UAT-11: net worth = Cash + Loan Giv
 ### UAT-14 Sprint 2 and 3 routes stay private and role-checked (forbidden ownership and role)
 
 - **Purpose:** The routes added after Sprint 1 keep BR-01 (another User's record is 404, never shown) and BR-02 (the Administrator never sees financial data; a User never uses admin functions).
-- **Role:** USER-B, ADMIN, anonymous. **Preconditions:** UAT-13 done. You have **URL-S** (UAT-11 step 2). From USER-A, note the id of the "UAT dinner and groceries" payment (from its detail URL) as **ID-A**.
+- **Role:** USER-B, ADMIN, anonymous. **Preconditions:** UAT-13 done. You have **URL-S** (UAT-11 step 2) and **ID-A**, the id of the original "UAT dinner and groceries" payment written down in UAT-11 step 10.
 
 | # | Action | Expected result |
 |---|---|---|
